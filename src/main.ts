@@ -46,7 +46,7 @@ const hud = createHud({
     exporting = true;
     hud.setExportBusy(true);
     exportSwordGLB(rig)
-      .then(() => hud.showNotice('已导出 ethereal-shard-sword.glb'))
+      .then(() => hud.showNotice('已导出 碎星.glb'))
       .catch((err: unknown) => {
         console.error(err);
         hud.showNotice('导出失败，请查看控制台', true);

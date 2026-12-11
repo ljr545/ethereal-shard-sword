@@ -56,7 +56,7 @@ export function buildCleanExportScene(rig: SwordRig): THREE.Group {
  */
 export async function exportSwordGLB(
   rig: SwordRig,
-  filename = 'ethereal-shard-sword.glb'
+  filename = '碎星.glb'
 ): Promise<ArrayBuffer> {
   const exporter = new GLTFExporter();
   const cleanScene = buildCleanExportScene(rig);

@@ -1,4 +1,4 @@
-# 空灵碎晶剑（Ethereal Shard Sword）
+# 碎星（Ethereal Shard Sword）
 
 基于 **Three.js + MediaPipe Hands** 构建的 3D 实时互动水晶碎刃长剑：
 - **精确几何造型**：上下等宽纤细直刃、外凸两段折角上剑尖、平滑过渡下尖、尖对尖悬空的修长八面体剑柄，以及单侧「上圆下斜平」弧线上 6 片切线外指的八面体浮晶护手。
