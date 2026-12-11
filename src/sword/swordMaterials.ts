@@ -44,17 +44,17 @@ function createIceCrystalMaterial(name: string): THREE.MeshPhysicalMaterial {
     name,
     // Near-colorless optical quartz crystal so transparency is genuinely see-through
     // while angled facets & thick cores shimmer pale ice-blue
-    color: new THREE.Color(0xf2fbff),
-    emissive: new THREE.Color(0x7dd3fc),
-    emissiveIntensity: 0.015,
+    color: new THREE.Color(0xc8eeff),
+    emissive: new THREE.Color(0x56ccf2),
+    emissiveIntensity: 0.12,
     roughness: 0.015,
     metalness: 0.0,
-    // High-clarity quartz refraction + chromatic prism dispersion
-    transmission: 0.98,
+    // High-clarity quartz refraction + chromatic prism dispersion with radiant pale ice-blue crystal glow
+    transmission: 0.95,
     ior: 1.62,
     thickness: 1.4,
-    attenuationColor: new THREE.Color(0x9be7ff),
-    attenuationDistance: 4.8,
+    attenuationColor: new THREE.Color(0x7dd3fc),
+    attenuationDistance: 2.5,
     transparent: false,
     opacity: 1.0,
     reflectivity: 1.0,

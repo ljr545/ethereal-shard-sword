@@ -48,14 +48,14 @@ function createCrystalEnvScene(): { scene: THREE.Scene; dispose(): void } {
     disposableMats.push(mat);
   };
 
-  // High-contrast crisp light strips (mix of pure icy white, pale cyan, and subtle warm-silver accent)
+  // High-contrast crisp light strips (pure icy white, glacial cyan, and subtle champagne-gold accent — zero purple)
   addPanel(1.5, 16, 0xffffff, 8.2, [6.2, 4.4, 5.2]);
   addPanel(1.0, 16, 0x7dd3fc, 6.8, [-6.8, 3.0, 4.4]);
   addPanel(9.5, 1.4, 0xf0fbff, 7.0, [0, 8.8, 2.0]);
   addPanel(1.6, 13, 0x38bdf8, 5.6, [-4.8, -2.0, -6.5]);
-  addPanel(1.8, 12, 0xfff5e6, 4.2, [5.6, -1.2, -6.0]);
+  addPanel(1.8, 12, 0xfff5e6, 4.4, [5.6, -1.2, -6.0]);
   addPanel(0.8, 13, 0xffffff, 6.2, [1.6, 1.2, -7.2]);
-  addPanel(8.0, 2.6, 0x2e1065, 1.3, [0, -8.2, 0]);
+  addPanel(8.0, 2.6, 0x261a0e, 1.4, [0, -8.2, 0]);
 
   return {
     scene: envScene,
@@ -129,50 +129,60 @@ function createRefractionBackdrop(): {
         vec2 p = vUv * 2.0 - 1.0;
         p.x *= 1.2;
 
-        // Deep obsidian night canvas — high contrast so pale-blue crystal pops dramatically
-        vec3 col = vec3(0.012, 0.014, 0.028);
+        // Pure luxury jet-black obsidian deep space (true dark linear values so ACES + sRGB stays crisp obsidian, never muddy brown!)
+        vec3 col = vec3(0.0018, 0.0020, 0.0026);
 
-        // Contrasting warm plum/indigo cosmic nebula ribbon diagonally behind the sword
-        // (warm/violet tones contrast cleanly with pale-blue crystal refraction!)
-        vec2 q = p * 1.45;
-        float n1 = fbm(q + vec2(uTime * 0.025, -uTime * 0.018));
-        float n2 = fbm(q * 1.7 - vec2(n1 * 0.85, uTime * 0.02));
-        float diagBand = exp(-pow(p.x * 0.72 + p.y * 0.42 - 0.06, 2.0) * 3.8);
-        float warmPocket = exp(-dot(p - vec2(0.28, -0.18), p - vec2(0.28, -0.18)) * 2.4);
+        // Subtle charcoal-silver & whisper-faint champagne-gold cosmic stardust ribbon (zero purple, zero blue, zero brown soup)
+        vec2 q = p * 1.55;
+        float n1 = fbm(q + vec2(uTime * 0.016, -uTime * 0.012));
+        float n2 = fbm(q * 1.8 - vec2(n1 * 0.9, uTime * 0.014));
+        float diagBand = exp(-pow(p.x * 0.68 + p.y * 0.45 - 0.04, 2.0) * 5.2);
 
-        vec3 deepIndigo = vec3(0.075, 0.045, 0.145);
-        vec3 warmRose   = vec3(0.22, 0.09, 0.19);
-        vec3 champGold  = vec3(0.45, 0.34, 0.24);
+        vec3 obsidianSmoke = vec3(0.016, 0.016, 0.018);
+        vec3 warmPlatinum  = vec3(0.042, 0.036, 0.026);
+        vec3 champagneDust = vec3(0.16, 0.13, 0.085);
 
-        col += deepIndigo * n2 * diagBand * 1.15;
-        col += warmRose * pow(n1, 1.8) * (diagBand * 0.65 + warmPocket * 0.45);
-        col += champGold * pow(max(0.0, n1 * n2 - 0.18), 2.2) * diagBand * 1.6;
+        col += obsidianSmoke * n2 * diagBand * 1.1;
+        col += warmPlatinum * pow(n1, 2.2) * diagBand * 0.85;
+        col += champagneDust * pow(max(0.0, n1 * n2 - 0.22), 2.5) * diagBand * 1.4;
 
-        // Crisp slender silk-like constellation / refractive test lines behind the sword:
-        // when viewed through the clear crystal blade, these sharp diagonal filaments visibly bend & offset!
-        float stripeWave = sin((p.x * 9.5 + p.y * 6.0) + n1 * 2.2);
-        float fineFilament = pow(max(0.0, 1.0 - abs(stripeWave)), 26.0) * exp(-dot(p, p) * 1.15);
-        col += vec3(0.68, 0.60, 0.56) * fineFilament * 0.22;
+        // Ultra-delicate platinum-gold starlight filaments that cleanly bend through the translucent pale-blue crystal
+        float stripeWave = sin((p.x * 8.2 + p.y * 5.0) + n1 * 2.2);
+        float fineFilament = pow(max(0.0, 1.0 - abs(stripeWave)), 42.0) * exp(-dot(p, p) * 1.45);
+        col += vec3(0.72, 0.66, 0.56) * fineFilament * 0.12;
 
-        // Subtle warm-gold & silver starlight horizon glow behind the crystal core
-        float coreHalo = exp(-dot(p * vec2(1.4, 0.9), p * vec2(1.4, 0.9)) * 2.4);
-        col += vec3(0.14, 0.11, 0.20) * coreHalo * 0.55;
+        // Very subtle neutral graphite-silver rim glow directly behind the blade to reveal clear optical edges
+        float coreHalo = exp(-dot(p * vec2(1.5, 0.92), p * vec2(1.5, 0.92)) * 2.8);
+        col += vec3(0.020, 0.021, 0.024) * coreHalo * 0.75;
 
-        // Crisp distant pinpoint stars (multiple scales)
-        vec2 starGrid1 = floor(vUv * vec2(130.0, 110.0));
-        vec2 starLocal1 = fract(vUv * vec2(130.0, 110.0)) - 0.5;
+        // Crisp multi-scale distant starfield (pure starlight white + subtle warm pale-gold pinpoints)
+        vec2 starGrid1 = floor(vUv * vec2(155.0, 130.0));
+        vec2 starLocal1 = fract(vUv * vec2(155.0, 130.0)) - 0.5;
         float rnd1 = hash21(starGrid1);
-        if (rnd1 > 0.982) {
+        if (rnd1 > 0.974) {
           float twinkle = 0.55 + 0.45 * sin(uTime * (2.0 + rnd1 * 5.0) + rnd1 * 62.8);
           float d = length(starLocal1);
-          float s = smoothstep(0.22, 0.01, d) * twinkle;
-          vec3 starCol = mix(vec3(1.0, 0.92, 0.80), vec3(0.82, 0.92, 1.0), fract(rnd1 * 17.3));
+          float s = smoothstep(0.19, 0.01, d) * twinkle;
+          vec3 starCol = mix(vec3(0.95, 0.96, 0.98), vec3(1.0, 0.90, 0.72), step(0.72, fract(rnd1 * 17.3)));
           col += starCol * s * 0.95;
         }
 
-        // Subtle dark vignette around screen perimeter
+        vec2 starGrid2 = floor(vUv * vec2(66.0, 56.0));
+        vec2 starLocal2 = fract(vUv * vec2(66.0, 56.0)) - 0.5;
+        float rnd2 = hash21(starGrid2 + 19.3);
+        if (rnd2 > 0.986) {
+          float tw2 = 0.65 + 0.35 * sin(uTime * 1.8 + rnd2 * 40.0);
+          float d2 = length(starLocal2);
+          float core2 = smoothstep(0.17, 0.01, d2);
+          float cross2 = exp(-abs(starLocal2.x) * 30.0) * exp(-abs(starLocal2.y) * 7.5)
+                       + exp(-abs(starLocal2.y) * 30.0) * exp(-abs(starLocal2.x) * 7.5);
+          vec3 brightStar = mix(vec3(0.98, 0.99, 1.0), vec3(1.0, 0.91, 0.74), fract(rnd2 * 29.1));
+          col += brightStar * (core2 + cross2 * 0.28) * tw2 * 0.92;
+        }
+
+        // Deep obsidian outer vignette
         float vig = 1.0 - smoothstep(0.55, 1.55, length(p));
-        col *= 0.62 + 0.38 * vig;
+        col *= 0.45 + 0.55 * vig;
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -207,8 +217,8 @@ function createRefractionBackdrop(): {
     return mesh;
   };
 
-  const ring1 = addBackRing(2.55, 0.006, 0xe8d5b7, 0.24, -2.6, 0.42, -0.3);
-  const ring2 = addBackRing(1.92, 0.005, 0xc4b5fd, 0.20, -2.9, -0.55, 0.48);
+  const ring1 = addBackRing(2.55, 0.0055, 0xe8cfa0, 0.26, -2.6, 0.42, -0.3);
+  const ring2 = addBackRing(1.92, 0.0045, 0xd4c7b4, 0.18, -2.9, -0.55, 0.48);
 
   return {
     group,
@@ -478,7 +488,7 @@ export function createStage(container: HTMLElement): StageContext {
   const height = container.clientHeight || window.innerHeight;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x04050c);
+  scene.background = new THREE.Color(0x040302);
 
   const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
   camera.position.set(1.38, 0.05, 7.15);
@@ -556,7 +566,6 @@ export function createStage(container: HTMLElement): StageContext {
     elapsed += safeDt;
 
     backdrop.update(elapsed);
-    // Keep backdrop centered cleanly behind the sword from any orbit angle
     backdrop.group.quaternion.copy(camera.quaternion);
 
     particles.update(elapsed, disperseAmount, flashIntensity);

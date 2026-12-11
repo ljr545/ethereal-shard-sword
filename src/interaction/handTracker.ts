@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import type { Landmark3D } from './gestureMath';
 
@@ -21,8 +22,9 @@ export interface HandTrackerOptions {
   getUserMedia?: (constraints: MediaStreamConstraints) => Promise<MediaStream>;
 }
 
-const DEFAULT_WASM_PATH = '/mediapipe/wasm';
-const DEFAULT_MODEL_PATH = '/mediapipe/hand_landmarker.task';
+const BASE_URL = import.meta.env?.BASE_URL ?? '/';
+const DEFAULT_WASM_PATH = `${BASE_URL}mediapipe/wasm`;
+const DEFAULT_MODEL_PATH = `${BASE_URL}mediapipe/hand_landmarker.task`;
 
 const VIDEO_CONSTRAINTS: MediaStreamConstraints = {
   video: {
