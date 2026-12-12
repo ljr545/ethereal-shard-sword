@@ -6,6 +6,7 @@ import { GestureController } from './interaction/gestureMath';
 import { HandTracker, drawHandOverlay } from './interaction/handTracker';
 import { createHud } from './ui/hud';
 import { exportSwordGLB } from './scene/glbExporter';
+import { BlenderPartsRig, loadBlenderSwordParts } from './sword/glbPartsLoader';
 
 const container = document.getElementById('app') as HTMLElement;
 const stage = createStage(container);
@@ -16,6 +17,9 @@ const gesture = new GestureController();
 let manualTarget = 0;
 let cameraActive = false;
 let exporting = false;
+let blenderMode = false;
+let blenderRig: BlenderPartsRig | null = null;
+let blenderLoading = false;
 
 const hud = createHud({
   onToggleCamera: () => {
@@ -40,6 +44,49 @@ const hud = createHud({
   },
   onQuickDisperse: () => {
     manualTarget = 1;
+  },
+  onToggleBlenderParts: () => {
+    if (blenderLoading) return;
+    if (blenderMode) {
+      blenderMode = false;
+      if (blenderRig) blenderRig.root.visible = false;
+      rig.root.visible = true;
+      hud.setBlenderPartsActive(false);
+      hud.showNotice('已切换回 100 片实时星云模式');
+      return;
+    }
+    if (blenderRig) {
+      blenderMode = true;
+      rig.root.visible = false;
+      blenderRig.root.visible = true;
+      hud.setBlenderPartsActive(true);
+      hud.showNotice(
+        `Blender 工程拆解模式 (${blenderRig.meta.blade_shard_count} 片碎刃 · 拖动滑块拆解，点击零件查看 ID)`
+      );
+      return;
+    }
+    blenderLoading = true;
+    hud.setBlenderPartsActive(false, true);
+    loadBlenderSwordParts()
+      .then((loaded) => {
+        blenderRig = loaded;
+        stage.scene.add(loaded.root);
+        blenderMode = true;
+        rig.root.visible = false;
+        loaded.root.visible = true;
+        hud.setBlenderPartsActive(true);
+        hud.showNotice(
+          `已加载 Blender GLB (${loaded.meta.part_count} 零件 / ${loaded.meta.blade_shard_count} 片碎刃 / ${loaded.meta.glb_size_kb} KB)`
+        );
+      })
+      .catch((err: unknown) => {
+        console.error(err);
+        hud.setBlenderPartsActive(false);
+        hud.showNotice('加载 Blender GLB 失败，请先运行 pipeline/assemble.py', true);
+      })
+      .finally(() => {
+        blenderLoading = false;
+      });
   },
   onExportGLB: () => {
     if (exporting) return;
@@ -89,6 +136,12 @@ function frame(): void {
   // Gentle hand-driven tilt on top of OrbitControls camera
   tiltEuler.set(state.rotX, state.rotY, 0);
   rig.root.rotation.copy(tiltEuler);
+  if (blenderRig) {
+    blenderRig.root.rotation.copy(tiltEuler);
+    if (blenderMode) {
+      blenderRig.setExplode(state.disperse);
+    }
+  }
 
   rig.update(dt, state.disperse, state.flashIntensity);
   hud.syncGestureState(state, cameraActive);
@@ -96,10 +149,26 @@ function frame(): void {
   requestAnimationFrame(frame);
 }
 
+// Click any part in Blender Exploded View mode to inspect its parts.json ID & budget
+const pointerNdc = new THREE.Vector2();
+stage.renderer.domElement.addEventListener('click', (e) => {
+  if (!blenderMode || !blenderRig) return;
+  const rect = stage.renderer.domElement.getBoundingClientRect();
+  pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  const picked = blenderRig.pickPartAtNdc(pointerNdc, stage.camera);
+  if (picked) {
+    hud.showNotice(
+      `零件: ${picked.id} · ${picked.meta.group} · 材质 ${picked.meta.material}`
+    );
+  }
+});
+
 window.addEventListener('resize', () => stage.resize());
 window.addEventListener('beforeunload', () => {
   tracker.stop();
   rig.dispose();
+  blenderRig?.dispose();
   stage.dispose();
 });
 

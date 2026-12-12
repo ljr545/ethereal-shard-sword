@@ -6,6 +6,7 @@ export interface HudCallbacks {
   onManualDisperse(value: number): void;
   onQuickAssemble(): void;
   onQuickDisperse(): void;
+  onToggleBlenderParts(): void;
   onExportGLB(): void;
 }
 
@@ -16,12 +17,14 @@ export interface HudController {
   syncGestureState(state: GestureState, cameraActive: boolean): void;
   showNotice(text: string, isError?: boolean): void;
   setExportBusy(busy: boolean): void;
+  setBlenderPartsActive(active: boolean, loading?: boolean): void;
 }
 
 export function createHud(callbacks: HudCallbacks): HudController {
   const cameraBtn = document.getElementById('btn-camera') as HTMLButtonElement;
   const assembleBtn = document.getElementById('btn-assemble') as HTMLButtonElement;
   const disperseBtn = document.getElementById('btn-disperse') as HTMLButtonElement;
+  const blenderPartsBtn = document.getElementById('btn-blender-parts') as HTMLButtonElement | null;
   const exportBtn = document.getElementById('btn-export') as HTMLButtonElement;
   const slider = document.getElementById('slider-disperse') as HTMLInputElement;
   const sliderValue = document.getElementById('disperse-value') as HTMLElement;
@@ -39,6 +42,7 @@ export function createHud(callbacks: HudCallbacks): HudController {
   cameraBtn.addEventListener('click', () => callbacks.onToggleCamera());
   assembleBtn.addEventListener('click', () => callbacks.onQuickAssemble());
   disperseBtn.addEventListener('click', () => callbacks.onQuickDisperse());
+  blenderPartsBtn?.addEventListener('click', () => callbacks.onToggleBlenderParts());
   exportBtn.addEventListener('click', () => callbacks.onExportGLB());
 
   slider.addEventListener('pointerdown', () => {
@@ -110,6 +114,18 @@ export function createHud(callbacks: HudCallbacks): HudController {
     exportBtn.textContent = busy ? '导出中…' : '导出 .glb 模型';
   }
 
+  function setBlenderPartsActive(active: boolean, loading = false): void {
+    if (!blenderPartsBtn) return;
+    blenderPartsBtn.disabled = loading;
+    blenderPartsBtn.classList.toggle('active', active);
+    blenderPartsBtn.classList.toggle('primary', active);
+    if (loading) {
+      blenderPartsBtn.textContent = '加载 GLB…';
+    } else {
+      blenderPartsBtn.textContent = active ? '返回星云模式' : 'Blender 100片拆解';
+    }
+  }
+
   return {
     videoEl,
     overlayCanvas,
@@ -117,5 +133,6 @@ export function createHud(callbacks: HudCallbacks): HudController {
     syncGestureState,
     showNotice,
     setExportBusy,
+    setBlenderPartsActive,
   };
 }

@@ -66,11 +66,10 @@ function isPointInsideConvexCCW(p: Vec2, poly: Vec2[], tol = 1e-6): boolean {
 }
 
 describe('mirrored blade shard partitioner', () => {
-  it('generates 25–35 deterministic unique shards covering 100% of blade area with zero gaps and zero overlap', () => {
+  it('generates 100 deterministic unique shards covering 100% of blade area with zero gaps and zero overlap', () => {
     const res1 = partitionBladeShards(2026);
     const res2 = partitionBladeShards(2026);
-    expect(res1.shards.length).toBeGreaterThanOrEqual(25);
-    expect(res1.shards.length).toBeLessThanOrEqual(35);
+    expect(res1.shards).toHaveLength(100);
     expect(res1.shards.map((s) => s.centroid)).toEqual(res2.shards.map((s) => s.centroid));
 
     const outline = buildBladeOutline2D(12);
@@ -85,8 +84,8 @@ describe('mirrored blade shard partitioner', () => {
     for (const shard of res1.shards) {
       expect(shard.polygon.length).toBeGreaterThanOrEqual(3);
       expect(shard.area).toBeGreaterThan(1e-5);
-      // Every shard is a substantial non-sliver crystal facet (average area ~0.0155)
-      expect(shard.area).toBeGreaterThan(0.002);
+      // Every shard is a substantial non-sliver crystal facet (average area ~0.00426 for 100 shards)
+      expect(shard.area).toBeGreaterThan(0.0005);
       // Strictly CCW winding and finite non-degenerate edges
       expect(signedArea2D(shard.polygon)).toBeCloseTo(shard.area, 6);
       expect(signedArea2D(shard.polygon)).toBeGreaterThan(1e-5);
@@ -232,8 +231,7 @@ describe('mirrored blade shard partitioner', () => {
     const outlineArea = polygonArea2D(buildBladeOutline2D(12));
     for (const seed of [1, 42, 1337]) {
       const res = partitionBladeShards(seed);
-      expect(res.shards.length).toBeGreaterThanOrEqual(25);
-      expect(res.shards.length).toBeLessThanOrEqual(35);
+    expect(res.shards).toHaveLength(100);
       expect(Math.abs(res.totalArea - outlineArea) / outlineArea).toBeLessThan(0.005);
       expect(res.shards.filter((s) => s.role === 'center-tip-top')).toHaveLength(1);
       expect(res.shards.filter((s) => s.role === 'center-tip-bottom')).toHaveLength(1);

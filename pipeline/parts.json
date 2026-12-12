@@ -1,0 +1,6000 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Ethereal Shard Sword (Suixing - 100 Blade Shards)",
+  "source_blueprint": "assets/sword_blueprint.json",
+  "coordinate_system": {
+    "canonical": "three_yup",
+    "units": "meters",
+    "blender_conversion": "three(x, y, z) -> blender(x, -z, y)",
+    "symmetry_plane": "x = 0"
+  },
+  "global_rules": {
+    "bounds_tolerance_m": 0.004,
+    "min_blade_hilt_gap_m": 0.2,
+    "min_disjoint_clearance_m": 0.01,
+    "shard_area_tolerance_ratio": 0.005,
+    "web_total_tri_budget": 20000
+  },
+  "materials": {
+    "mat_quartz_outer": {
+      "base_color": [
+        0.82,
+        0.94,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.045,
+      "ior": 1.544,
+      "transmission": 0.94,
+      "coat_weight": 0.85,
+      "coat_roughness": 0.02,
+      "emission_color": [
+        0.45,
+        0.84,
+        1.0
+      ],
+      "emission_strength": 0.04,
+      "description": "High-clarity icy quartz crystal outer shell"
+    },
+    "mat_inner_core": {
+      "base_color": [
+        0.46,
+        0.84,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.12,
+      "ior": 1.62,
+      "transmission": 0.55,
+      "coat_weight": 0.4,
+      "coat_roughness": 0.06,
+      "emission_color": [
+        0.38,
+        0.82,
+        1.0
+      ],
+      "emission_strength": 0.65,
+      "description": "Coaxial refractive inner crystal energy core"
+    },
+    "mat_axis_filament": {
+      "base_color": [
+        0.92,
+        0.98,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.05,
+      "ior": 1.5,
+      "transmission": 0.0,
+      "coat_weight": 0.0,
+      "coat_roughness": 0.0,
+      "emission_color": [
+        0.86,
+        0.96,
+        1.0
+      ],
+      "emission_strength": 3.5,
+      "description": "Central crystalline spine filament"
+    },
+    "mat_hilt_crystal": {
+      "base_color": [
+        0.76,
+        0.9,
+        0.99,
+        1.0
+      ],
+      "roughness": 0.06,
+      "ior": 1.544,
+      "transmission": 0.9,
+      "coat_weight": 0.9,
+      "coat_roughness": 0.02,
+      "emission_color": [
+        0.35,
+        0.78,
+        0.98
+      ],
+      "emission_strength": 0.05,
+      "description": "Faceted solid octahedron hilt crystal"
+    },
+    "mat_guard_crystal": {
+      "base_color": [
+        0.78,
+        0.93,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.05,
+      "ior": 1.544,
+      "transmission": 0.92,
+      "coat_weight": 0.85,
+      "coat_roughness": 0.02,
+      "emission_color": [
+        0.42,
+        0.86,
+        1.0
+      ],
+      "emission_strength": 0.08,
+      "description": "Tangent-splayed floating guard crystal"
+    }
+  },
+  "parts": [
+    {
+      "id": "Blade_Outer",
+      "group": "blade_assembly",
+      "parent": "Blade_Assembled",
+      "module": "pipeline.builders.blade_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "outer_shell",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "top_y": 2.11,
+        "bottom_y": -0.61,
+        "max_half_width": 0.1,
+        "max_half_thickness": 0.036,
+        "bevel_width": 0.0014,
+        "bevel_segments": 2
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          -0.61,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          2.11,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.28,
+        0.42
+      ],
+      "web_tri_budget": 1200
+    },
+    {
+      "id": "Blade_Inner_Core",
+      "group": "blade_assembly",
+      "parent": "Blade_Assembled",
+      "module": "pipeline.builders.blade_part",
+      "material": "mat_inner_core",
+      "symmetry": "bilateral_x",
+      "role": "inner_core",
+      "enclosed_in": "Blade_Outer",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "top_y": 1.93,
+        "bottom_y": -0.47,
+        "width_ratio": 0.56,
+        "thickness_ratio": 0.56,
+        "bevel_width": 0.0008,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.056,
+          -0.47,
+          -0.02016
+        ],
+        "max": [
+          0.056,
+          1.93,
+          0.02016
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.28,
+        0.0
+      ],
+      "web_tri_budget": 600
+    },
+    {
+      "id": "Blade_Axis_Filament",
+      "group": "blade_assembly",
+      "parent": "Blade_Assembled",
+      "module": "pipeline.builders.blade_part",
+      "material": "mat_axis_filament",
+      "symmetry": "bilateral_x",
+      "role": "axis_filament",
+      "enclosed_in": "Blade_Inner_Core",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "top_y": 1.91,
+        "bottom_y": -0.45,
+        "radius": 0.0045
+      },
+      "expected_bounds": {
+        "min": [
+          -0.0045,
+          -0.45,
+          -0.0045
+        ],
+        "max": [
+          0.0045,
+          1.91,
+          0.0045
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.28,
+        -0.32
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "Hilt_Outer",
+      "group": "hilt_assembly",
+      "parent": "Hilt_Group",
+      "module": "pipeline.builders.hilt_part",
+      "material": "mat_hilt_crystal",
+      "symmetry": "bilateral_x",
+      "role": "hilt_outer",
+      "transform": {
+        "position": [
+          0.0,
+          -1.07,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "upper_length": 0.24,
+        "lower_length": 1.04,
+        "waist_radius": 0.11,
+        "axis": "y",
+        "bevel_width": 0.0022,
+        "bevel_segments": 2
+      },
+      "expected_bounds": {
+        "min": [
+          -0.11,
+          -2.11,
+          -0.11
+        ],
+        "max": [
+          0.11,
+          -0.83,
+          0.11
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        -0.45,
+        0.22
+      ],
+      "web_tri_budget": 400
+    },
+    {
+      "id": "Hilt_Inner_Core",
+      "group": "hilt_assembly",
+      "parent": "Hilt_Group",
+      "module": "pipeline.builders.hilt_part",
+      "material": "mat_inner_core",
+      "symmetry": "axial_y",
+      "role": "hilt_core",
+      "enclosed_in": "Hilt_Outer",
+      "transform": {
+        "position": [
+          0.0,
+          -1.07,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.261799,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "upper_length": 0.1392,
+        "lower_length": 0.6032,
+        "waist_radius": 0.0638,
+        "axis": "y",
+        "bevel_width": 0.0012,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.061626,
+          -1.6732,
+          -0.061626
+        ],
+        "max": [
+          0.061626,
+          -0.9308,
+          0.061626
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        -0.45,
+        -0.22
+      ],
+      "web_tri_budget": 200
+    },
+    {
+      "id": "Guard_Crystal_1",
+      "group": "guards_assembly",
+      "parent": "Guard_Group",
+      "module": "pipeline.builders.guards_part",
+      "material": "mat_guard_crystal",
+      "symmetry": "asymmetric_plus_x",
+      "role": "guard_crystal",
+      "guard_index": 0,
+      "transform": {
+        "position": [
+          0.2,
+          -0.66,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.174533
+        ],
+        "scale": [
+          0.92,
+          0.92,
+          0.92
+        ]
+      },
+      "dimensions": {
+        "inner_length": 0.076,
+        "outer_length": 0.285,
+        "waist_radius": 0.051,
+        "axis": "x",
+        "bevel_width": 0.0016,
+        "bevel_segments": 2
+      },
+      "expected_bounds": {
+        "min": [
+          0.131142,
+          -0.706207,
+          -0.04692
+        ],
+        "max": [
+          0.458217,
+          -0.613793,
+          0.04692
+        ]
+      },
+      "explode_vector": [
+        0.6536,
+        0.0729,
+        0.0
+      ],
+      "web_tri_budget": 240
+    },
+    {
+      "id": "Guard_Crystal_2",
+      "group": "guards_assembly",
+      "parent": "Guard_Group",
+      "module": "pipeline.builders.guards_part",
+      "material": "mat_guard_crystal",
+      "symmetry": "asymmetric_plus_x",
+      "role": "guard_crystal",
+      "guard_index": 1,
+      "transform": {
+        "position": [
+          0.44,
+          -0.76,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          -0.349066
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "dimensions": {
+        "inner_length": 0.076,
+        "outer_length": 0.285,
+        "waist_radius": 0.051,
+        "axis": "x",
+        "bevel_width": 0.0016,
+        "bevel_segments": 2
+      },
+      "expected_bounds": {
+        "min": [
+          0.368583,
+          -0.857476,
+          -0.051
+        ],
+        "max": [
+          0.707812,
+          -0.712076,
+          0.051
+        ]
+      },
+      "explode_vector": [
+        0.6347,
+        -0.1436,
+        0.0
+      ],
+      "web_tri_budget": 240
+    },
+    {
+      "id": "Guard_Crystal_3",
+      "group": "guards_assembly",
+      "parent": "Guard_Group",
+      "module": "pipeline.builders.guards_part",
+      "material": "mat_guard_crystal",
+      "symmetry": "asymmetric_plus_x",
+      "role": "guard_crystal",
+      "guard_index": 2,
+      "transform": {
+        "position": [
+          0.59,
+          -0.98,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          -0.872665
+        ],
+        "scale": [
+          1.06,
+          1.06,
+          1.06
+        ]
+      },
+      "dimensions": {
+        "inner_length": 0.076,
+        "outer_length": 0.285,
+        "waist_radius": 0.051,
+        "axis": "x",
+        "bevel_width": 0.0016,
+        "bevel_segments": 2
+      },
+      "expected_bounds": {
+        "min": [
+          0.538217,
+          -1.211422,
+          -0.05406
+        ],
+        "max": [
+          0.784186,
+          -0.918287,
+          0.05406
+        ]
+      },
+      "explode_vector": [
+        0.51,
+        -0.3217,
+        0.0
+      ],
+      "web_tri_budget": 240
+    },
+    {
+      "id": "Guard_Crystal_4",
+      "group": "guards_assembly",
+      "parent": "Guard_Group",
+      "module": "pipeline.builders.guards_part",
+      "material": "mat_guard_crystal",
+      "symmetry": "asymmetric_plus_x",
+      "role": "guard_crystal",
+      "guard_index": 3,
+      "transform": {
+        "position": [
+          0.6,
+          -1.28,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          -1.361357
+        ],
+        "scale": [
+          1.02,
+          1.02,
+          1.02
+        ]
+      },
+      "dimensions": {
+        "inner_length": 0.076,
+        "outer_length": 0.285,
+        "waist_radius": 0.051,
+        "axis": "x",
+        "bevel_width": 0.0016,
+        "bevel_segments": 2
+      },
+      "expected_bounds": {
+        "min": [
+          0.549117,
+          -1.564348,
+          -0.05202
+        ],
+        "max": [
+          0.66044,
+          -1.204174,
+          0.05202
+        ]
+      },
+      "explode_vector": [
+        0.3273,
+        -0.4108,
+        0.0
+      ],
+      "web_tri_budget": 240
+    },
+    {
+      "id": "Guard_Crystal_5",
+      "group": "guards_assembly",
+      "parent": "Guard_Group",
+      "module": "pipeline.builders.guards_part",
+      "material": "mat_guard_crystal",
+      "symmetry": "asymmetric_plus_x",
+      "role": "guard_crystal",
+      "guard_index": 4,
+      "transform": {
+        "position": [
+          0.5,
+          -1.61,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          -1.780236
+        ],
+        "scale": [
+          0.92,
+          0.92,
+          0.92
+        ]
+      },
+      "dimensions": {
+        "inner_length": 0.076,
+        "outer_length": 0.285,
+        "waist_radius": 0.051,
+        "axis": "x",
+        "bevel_width": 0.0016,
+        "bevel_segments": 2
+      },
+      "expected_bounds": {
+        "min": [
+          0.445486,
+          -1.86647,
+          -0.04692
+        ],
+        "max": [
+          0.545895,
+          -1.541608,
+          0.04692
+        ]
+      },
+      "explode_vector": [
+        0.1527,
+        -0.4108,
+        0.0
+      ],
+      "web_tri_budget": 240
+    },
+    {
+      "id": "Guard_Crystal_6",
+      "group": "guards_assembly",
+      "parent": "Guard_Group",
+      "module": "pipeline.builders.guards_part",
+      "material": "mat_guard_crystal",
+      "symmetry": "asymmetric_plus_x",
+      "role": "guard_crystal",
+      "guard_index": 5,
+      "transform": {
+        "position": [
+          0.3,
+          -1.92,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          -2.199115
+        ],
+        "scale": [
+          0.82,
+          0.82,
+          0.82
+        ]
+      },
+      "dimensions": {
+        "inner_length": 0.076,
+        "outer_length": 0.285,
+        "waist_radius": 0.051,
+        "axis": "x",
+        "bevel_width": 0.0016,
+        "bevel_segments": 2
+      },
+      "expected_bounds": {
+        "min": [
+          0.162635,
+          -2.109067,
+          -0.04182
+        ],
+        "max": [
+          0.336631,
+          -1.869582,
+          0.04182
+        ]
+      },
+      "explode_vector": [
+        -0.0069,
+        -0.3398,
+        0.0
+      ],
+      "web_tri_budget": 240
+    },
+    {
+      "id": "shard-center-tip-top",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "center-tip-top",
+      "pair_id": null,
+      "shard_index": 0,
+      "area_2d": 0.013495746636087505,
+      "transform": {
+        "position": [
+          0,
+          1.912009,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.020334,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.038012,
+          1.754957,
+          -0.020334
+        ],
+        "max": [
+          0.038012,
+          2.11,
+          0.020334
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.5054,
+        0.24
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-0",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-0",
+      "shard_index": 1,
+      "area_2d": 0.0023640523937108644,
+      "transform": {
+        "position": [
+          -0.021409,
+          1.778891,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.020334,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.038012,
+          1.710647,
+          -0.020334
+        ],
+        "max": [
+          0,
+          1.87107,
+          0.020334
+        ]
+      },
+      "explode_vector": [
+        -0.4971,
+        0.2264,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-0",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-0",
+      "shard_index": 2,
+      "area_2d": 0.0023640523937108644,
+      "transform": {
+        "position": [
+          0.021409,
+          1.778891,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.020334,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.710647,
+          -0.020334
+        ],
+        "max": [
+          0.038012,
+          1.87107,
+          0.020334
+        ]
+      },
+      "explode_vector": [
+        0.4971,
+        0.2264,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-1",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-1",
+      "shard_index": 3,
+      "area_2d": 0.0019942549070488536,
+      "transform": {
+        "position": [
+          -0.008738,
+          1.68947,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02641,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.026214,
+          1.602805,
+          -0.02641
+        ],
+        "max": [
+          0,
+          1.754957,
+          0.02641
+        ]
+      },
+      "explode_vector": [
+        -0.4692,
+        0.2067,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-1",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-1",
+      "shard_index": 4,
+      "area_2d": 0.0019942549070488536,
+      "transform": {
+        "position": [
+          0.008738,
+          1.68947,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02641,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.602805,
+          -0.02641
+        ],
+        "max": [
+          0.026214,
+          1.754957,
+          0.02641
+        ]
+      },
+      "explode_vector": [
+        0.4692,
+        0.2067,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-2",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-2",
+      "shard_index": 5,
+      "area_2d": 0.0028937223255651873,
+      "transform": {
+        "position": [
+          -0.032071,
+          1.661151,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02641,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.07,
+          1.602805,
+          -0.02641
+        ],
+        "max": [
+          0,
+          1.710647,
+          0.02641
+        ]
+      },
+      "explode_vector": [
+        -0.5206,
+        0.2005,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-2",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-2",
+      "shard_index": 6,
+      "area_2d": 0.0028937223255651873,
+      "transform": {
+        "position": [
+          0.032071,
+          1.661151,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02641,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.602805,
+          -0.02641
+        ],
+        "max": [
+          0.07,
+          1.710647,
+          0.02641
+        ]
+      },
+      "explode_vector": [
+        0.5206,
+        0.2005,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-3",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-3",
+      "shard_index": 7,
+      "area_2d": 0.0037519118068466105,
+      "transform": {
+        "position": [
+          -0.044742,
+          1.750572,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.014221,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.07,
+          1.67,
+          -0.014221
+        ],
+        "max": [
+          -0.026214,
+          1.87107,
+          0.014221
+        ]
+      },
+      "explode_vector": [
+        -0.5484,
+        0.2201,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-3",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-3",
+      "shard_index": 8,
+      "area_2d": 0.0037519118068466105,
+      "transform": {
+        "position": [
+          0.044742,
+          1.750572,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.014221,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.026214,
+          1.67,
+          -0.014221
+        ],
+        "max": [
+          0.07,
+          1.87107,
+          0.014221
+        ]
+      },
+      "explode_vector": [
+        0.5484,
+        0.2201,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-center-spine-0",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "center-spine",
+      "pair_id": null,
+      "shard_index": 9,
+      "area_2d": 0.0058104320646075805,
+      "transform": {
+        "position": [
+          0,
+          1.509491,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.030022,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.028955,
+          1.402136,
+          -0.030022
+        ],
+        "max": [
+          0.028955,
+          1.602805,
+          0.030022
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.3927,
+        -0.24
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-4",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-4",
+      "shard_index": 10,
+      "area_2d": 0.0037474255518275615,
+      "transform": {
+        "position": [
+          -0.032985,
+          1.598779,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02641,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.07,
+          1.523531,
+          -0.02641
+        ],
+        "max": [
+          0,
+          1.67,
+          0.02641
+        ]
+      },
+      "explode_vector": [
+        -0.5226,
+        0.1867,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-4",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-4",
+      "shard_index": 11,
+      "area_2d": 0.0037474255518275615,
+      "transform": {
+        "position": [
+          0.032985,
+          1.598779,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02641,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.523531,
+          -0.02641
+        ],
+        "max": [
+          0.07,
+          1.67,
+          0.02641
+        ]
+      },
+      "explode_vector": [
+        0.5226,
+        0.1867,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-5",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-5",
+      "shard_index": 12,
+      "area_2d": 0.0046700975997589905,
+      "transform": {
+        "position": [
+          -0.059537,
+          1.556808,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.018281,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.079655,
+          1.476894,
+          -0.018281
+        ],
+        "max": [
+          -0.028955,
+          1.67,
+          0.018281
+        ]
+      },
+      "explode_vector": [
+        -0.581,
+        0.1775,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-5",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-5",
+      "shard_index": 13,
+      "area_2d": 0.0046700975997589905,
+      "transform": {
+        "position": [
+          0.059537,
+          1.556808,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.018281,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.028955,
+          1.476894,
+          -0.018281
+        ],
+        "max": [
+          0.079655,
+          1.67,
+          0.018281
+        ]
+      },
+      "explode_vector": [
+        0.581,
+        0.1775,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-6",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-6",
+      "shard_index": 14,
+      "area_2d": 0.0037525620599273904,
+      "transform": {
+        "position": [
+          -0.036203,
+          1.46752,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.030022,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.079655,
+          1.402136,
+          -0.030022
+        ],
+        "max": [
+          0,
+          1.523531,
+          0.030022
+        ]
+      },
+      "explode_vector": [
+        -0.5296,
+        0.1579,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-6",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-6",
+      "shard_index": 15,
+      "area_2d": 0.0037525620599273904,
+      "transform": {
+        "position": [
+          0.036203,
+          1.46752,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.030022,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.402136,
+          -0.030022
+        ],
+        "max": [
+          0.079655,
+          1.523531,
+          0.030022
+        ]
+      },
+      "explode_vector": [
+        0.5296,
+        0.1579,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-7",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-7",
+      "shard_index": 16,
+      "area_2d": 0.0038687015312033717,
+      "transform": {
+        "position": [
+          -0.038904,
+          1.40627,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.030022,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.079655,
+          1.339779,
+          -0.030022
+        ],
+        "max": [
+          0,
+          1.476894,
+          0.030022
+        ]
+      },
+      "explode_vector": [
+        -0.5356,
+        0.1444,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-7",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-7",
+      "shard_index": 17,
+      "area_2d": 0.0038687015312033717,
+      "transform": {
+        "position": [
+          0.038904,
+          1.40627,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.030022,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.339779,
+          -0.030022
+        ],
+        "max": [
+          0.079655,
+          1.476894,
+          0.030022
+        ]
+      },
+      "explode_vector": [
+        0.5356,
+        0.1444,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-8",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-8",
+      "shard_index": 18,
+      "area_2d": 0.003622117437699454,
+      "transform": {
+        "position": [
+          -0.012353,
+          1.316189,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03354,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.037058,
+          1.206652,
+          -0.03354
+        ],
+        "max": [
+          0,
+          1.402136,
+          0.03354
+        ]
+      },
+      "explode_vector": [
+        -0.4772,
+        0.1246,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-8",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-8",
+      "shard_index": 19,
+      "area_2d": 0.003622117437699454,
+      "transform": {
+        "position": [
+          0.012353,
+          1.316189,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03354,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.206652,
+          -0.03354
+        ],
+        "max": [
+          0.037058,
+          1.402136,
+          0.03354
+        ]
+      },
+      "explode_vector": [
+        0.4772,
+        0.1246,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-9",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-9",
+      "shard_index": 20,
+      "area_2d": 0.004943771409275474,
+      "transform": {
+        "position": [
+          -0.042449,
+          1.27021,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03354,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.09029,
+          1.206652,
+          -0.03354
+        ],
+        "max": [
+          0,
+          1.339779,
+          0.03354
+        ]
+      },
+      "explode_vector": [
+        -0.5434,
+        0.1144,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-9",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-9",
+      "shard_index": 21,
+      "area_2d": 0.004943771409275474,
+      "transform": {
+        "position": [
+          0.042449,
+          1.27021,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03354,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.206652,
+          -0.03354
+        ],
+        "max": [
+          0.09029,
+          1.339779,
+          0.03354
+        ]
+      },
+      "explode_vector": [
+        0.5434,
+        0.1144,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-10",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-10",
+      "shard_index": 22,
+      "area_2d": 0.0052592283804989565,
+      "transform": {
+        "position": [
+          -0.069001,
+          1.360291,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.018915,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.09029,
+          1.264198,
+          -0.018915
+        ],
+        "max": [
+          -0.037058,
+          1.476894,
+          0.018915
+        ]
+      },
+      "explode_vector": [
+        -0.6018,
+        0.1343,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-10",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-10",
+      "shard_index": 23,
+      "area_2d": 0.0052592283804989565,
+      "transform": {
+        "position": [
+          0.069001,
+          1.360291,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.018915,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.037058,
+          1.264198,
+          -0.018915
+        ],
+        "max": [
+          0.09029,
+          1.476894,
+          0.018915
+        ]
+      },
+      "explode_vector": [
+        0.6018,
+        0.1343,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-center-spine-1",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "center-spine",
+      "pair_id": null,
+      "shard_index": 24,
+      "area_2d": 0.0063018216295736215,
+      "transform": {
+        "position": [
+          0,
+          1.11808,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.032561,
+          1.013113,
+          -0.036
+        ],
+        "max": [
+          0.032561,
+          1.206652,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.2831,
+        0.24
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-11",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-11",
+      "shard_index": 25,
+      "area_2d": 0.0041952913860399885,
+      "transform": {
+        "position": [
+          -0.04095,
+          1.201775,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03354,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.09029,
+          1.134475,
+          -0.03354
+        ],
+        "max": [
+          0,
+          1.264198,
+          0.03354
+        ]
+      },
+      "explode_vector": [
+        -0.5401,
+        0.0994,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-11",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-11",
+      "shard_index": 26,
+      "area_2d": 0.0041952913860399885,
+      "transform": {
+        "position": [
+          0.04095,
+          1.201775,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03354,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.134475,
+          -0.03354
+        ],
+        "max": [
+          0.09029,
+          1.264198,
+          0.03354
+        ]
+      },
+      "explode_vector": [
+        0.5401,
+        0.0994,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-12",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-12",
+      "shard_index": 27,
+      "area_2d": 0.0062352369393028,
+      "transform": {
+        "position": [
+          -0.074284,
+          1.156225,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.024094,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          1.07,
+          -0.024094
+        ],
+        "max": [
+          -0.032561,
+          1.264198,
+          0.024094
+        ]
+      },
+      "explode_vector": [
+        -0.6134,
+        0.0894,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-12",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-12",
+      "shard_index": 28,
+      "area_2d": 0.0062352369393028,
+      "transform": {
+        "position": [
+          0.074284,
+          1.156225,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.024094,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.032561,
+          1.07,
+          -0.024094
+        ],
+        "max": [
+          0.1,
+          1.264198,
+          0.024094
+        ]
+      },
+      "explode_vector": [
+        0.6134,
+        0.0894,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-13",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-13",
+      "shard_index": 29,
+      "area_2d": 0.005141961494971439,
+      "transform": {
+        "position": [
+          -0.044187,
+          1.07253,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          1.013113,
+          -0.036
+        ],
+        "max": [
+          0,
+          1.134475,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5472,
+        0.071,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-13",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-13",
+      "shard_index": 30,
+      "area_2d": 0.005141961494971439,
+      "transform": {
+        "position": [
+          0.044187,
+          1.07253,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          1.013113,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          1.134475,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5472,
+        0.071,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-14",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-14",
+      "shard_index": 31,
+      "area_2d": 0.0043290258096021425,
+      "transform": {
+        "position": [
+          -0.049213,
+          1.012249,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.953632,
+          -0.036
+        ],
+        "max": [
+          0,
+          1.07,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5583,
+        0.0577,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-14",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-14",
+      "shard_index": 32,
+      "area_2d": 0.0043290258096021425,
+      "transform": {
+        "position": [
+          0.049213,
+          1.012249,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.953632,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          1.07,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5583,
+        0.0577,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-15",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-15",
+      "shard_index": 33,
+      "area_2d": 0.0036280789602289136,
+      "transform": {
+        "position": [
+          -0.015879,
+          0.942513,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.047638,
+          0.860794,
+          -0.036
+        ],
+        "max": [
+          0,
+          1.013113,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.4849,
+        0.0424,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-15",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-15",
+      "shard_index": 34,
+      "area_2d": 0.0036280789602289136,
+      "transform": {
+        "position": [
+          0.015879,
+          0.942513,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.860794,
+          -0.036
+        ],
+        "max": [
+          0.047638,
+          1.013113,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.4849,
+        0.0424,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-16",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-16",
+      "shard_index": 35,
+      "area_2d": 0.003571476803512833,
+      "transform": {
+        "position": [
+          -0.049213,
+          0.90672,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.860794,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.953632,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5583,
+        0.0345,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-16",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-16",
+      "shard_index": 36,
+      "area_2d": 0.003571476803512833,
+      "transform": {
+        "position": [
+          0.049213,
+          0.90672,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.860794,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.953632,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5583,
+        0.0345,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-17",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-17",
+      "shard_index": 37,
+      "area_2d": 0.004300642004520586,
+      "transform": {
+        "position": [
+          -0.082546,
+          0.976456,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02028,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.905735,
+          -0.02028
+        ],
+        "max": [
+          -0.047638,
+          1.07,
+          0.02028
+        ]
+      },
+      "explode_vector": [
+        -0.6316,
+        0.0498,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-17",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-17",
+      "shard_index": 38,
+      "area_2d": 0.004300642004520586,
+      "transform": {
+        "position": [
+          0.082546,
+          0.976456,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02028,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.047638,
+          0.905735,
+          -0.02028
+        ],
+        "max": [
+          0.1,
+          1.07,
+          0.02028
+        ]
+      },
+      "explode_vector": [
+        0.6316,
+        0.0498,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-center-spine-2",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "center-spine",
+      "pair_id": null,
+      "shard_index": 39,
+      "area_2d": 0.006540874019663669,
+      "transform": {
+        "position": [
+          0,
+          0.763654,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.032409,
+          0.658974,
+          -0.036
+        ],
+        "max": [
+          0.032409,
+          0.860794,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.1838,
+        -0.24
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-18",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-18",
+      "shard_index": 40,
+      "area_2d": 0.005208235697707779,
+      "transform": {
+        "position": [
+          -0.044136,
+          0.845908,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.771194,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.905735,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5471,
+        0.0211,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-18",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-18",
+      "shard_index": 41,
+      "area_2d": 0.005208235697707779,
+      "transform": {
+        "position": [
+          0.044136,
+          0.845908,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.771194,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.905735,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5471,
+        0.0211,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-19",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-19",
+      "shard_index": 42,
+      "area_2d": 0.005515960030245248,
+      "transform": {
+        "position": [
+          -0.07747,
+          0.806482,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.025305,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.742518,
+          -0.025305
+        ],
+        "max": [
+          -0.032409,
+          0.905735,
+          0.025305
+        ]
+      },
+      "explode_vector": [
+        -0.6204,
+        0.0124,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-19",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-19",
+      "shard_index": 43,
+      "area_2d": 0.005515960030245248,
+      "transform": {
+        "position": [
+          0.07747,
+          0.806482,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.025305,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.032409,
+          0.742518,
+          -0.025305
+        ],
+        "max": [
+          0.1,
+          0.905735,
+          0.025305
+        ]
+      },
+      "explode_vector": [
+        0.6204,
+        0.0124,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-20",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-20",
+      "shard_index": 44,
+      "area_2d": 0.0042572044973455195,
+      "transform": {
+        "position": [
+          -0.044136,
+          0.724229,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.658974,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.771194,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5471,
+        -0.0057,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-20",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-20",
+      "shard_index": 45,
+      "area_2d": 0.0042572044973455195,
+      "transform": {
+        "position": [
+          0.044136,
+          0.724229,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.658974,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.771194,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5471,
+        -0.0057,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-21",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-21",
+      "shard_index": 46,
+      "area_2d": 0.0035623139278969703,
+      "transform": {
+        "position": [
+          -0.047268,
+          0.674715,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.622652,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.742518,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.554,
+        -0.0166,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-21",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-21",
+      "shard_index": 47,
+      "area_2d": 0.0035623139278969703,
+      "transform": {
+        "position": [
+          0.047268,
+          0.674715,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.622652,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.742518,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.554,
+        -0.0166,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-22",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-22",
+      "shard_index": 48,
+      "area_2d": 0.0034330071903991306,
+      "transform": {
+        "position": [
+          -0.013935,
+          0.592119,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.041804,
+          0.49473,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.658974,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.4807,
+        -0.0347,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-22",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-22",
+      "shard_index": 49,
+      "area_2d": 0.0034330071903991306,
+      "transform": {
+        "position": [
+          0.013935,
+          0.592119,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.49473,
+          -0.036
+        ],
+        "max": [
+          0.041804,
+          0.658974,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.4807,
+        -0.0347,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-23",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-23",
+      "shard_index": 50,
+      "area_2d": 0.004613518315135776,
+      "transform": {
+        "position": [
+          -0.047268,
+          0.565799,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.49473,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.622652,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.554,
+        -0.0405,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-23",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-23",
+      "shard_index": 51,
+      "area_2d": 0.004613518315135776,
+      "transform": {
+        "position": [
+          0.047268,
+          0.565799,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.49473,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.622652,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.554,
+        -0.0405,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-24",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-24",
+      "shard_index": 52,
+      "area_2d": 0.004728567082224149,
+      "transform": {
+        "position": [
+          -0.080601,
+          0.648395,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.022205,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.580014,
+          -0.022205
+        ],
+        "max": [
+          -0.041804,
+          0.742518,
+          0.022205
+        ]
+      },
+      "explode_vector": [
+        -0.6273,
+        -0.0224,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-24",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-24",
+      "shard_index": 53,
+      "area_2d": 0.004728567082224149,
+      "transform": {
+        "position": [
+          0.080601,
+          0.648395,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.022205,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.041804,
+          0.580014,
+          -0.022205
+        ],
+        "max": [
+          0.1,
+          0.742518,
+          0.022205
+        ]
+      },
+      "explode_vector": [
+        0.6273,
+        -0.0224,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-center-spine-3",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "center-spine",
+      "pair_id": null,
+      "shard_index": 54,
+      "area_2d": 0.006605821214960509,
+      "transform": {
+        "position": [
+          0,
+          0.401073,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.032683,
+          0.292612,
+          -0.036
+        ],
+        "max": [
+          0.032683,
+          0.49473,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        0.0823,
+        0.24
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-25",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-25",
+      "shard_index": 55,
+      "area_2d": 0.0053363727448881276,
+      "transform": {
+        "position": [
+          -0.044228,
+          0.496873,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.415876,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.580014,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5473,
+        -0.0557,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-25",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-25",
+      "shard_index": 56,
+      "area_2d": 0.0053363727448881276,
+      "transform": {
+        "position": [
+          0.044228,
+          0.496873,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.415876,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.580014,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5473,
+        -0.0557,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-26",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-26",
+      "shard_index": 57,
+      "area_2d": 0.006617146095900977,
+      "transform": {
+        "position": [
+          -0.077561,
+          0.459769,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.025215,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.383417,
+          -0.025215
+        ],
+        "max": [
+          -0.032683,
+          0.580014,
+          0.025215
+        ]
+      },
+      "explode_vector": [
+        -0.6206,
+        -0.0639,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-26",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-26",
+      "shard_index": 58,
+      "area_2d": 0.006617146095900977,
+      "transform": {
+        "position": [
+          0.077561,
+          0.459769,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.025215,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.032683,
+          0.383417,
+          -0.025215
+        ],
+        "max": [
+          0.1,
+          0.580014,
+          0.025215
+        ]
+      },
+      "explode_vector": [
+        0.6206,
+        -0.0639,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-27",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-27",
+      "shard_index": 59,
+      "area_2d": 0.0046792967953607,
+      "transform": {
+        "position": [
+          -0.044228,
+          0.363968,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.292612,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.415876,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5473,
+        -0.0849,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-27",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-27",
+      "shard_index": 60,
+      "area_2d": 0.0046792967953607,
+      "transform": {
+        "position": [
+          0.044228,
+          0.363968,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.292612,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.415876,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5473,
+        -0.0849,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-28",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-28",
+      "shard_index": 61,
+      "area_2d": 0.004112620142637074,
+      "transform": {
+        "position": [
+          -0.049473,
+          0.310119,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.254327,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.383417,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5588,
+        -0.0968,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-28",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-28",
+      "shard_index": 62,
+      "area_2d": 0.004112620142637074,
+      "transform": {
+        "position": [
+          0.049473,
+          0.310119,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.254327,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.383417,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5588,
+        -0.0968,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-29",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-29",
+      "shard_index": 63,
+      "area_2d": 0.004222102377634131,
+      "transform": {
+        "position": [
+          -0.01614,
+          0.221718,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.04842,
+          0.118216,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.292612,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.4855,
+        -0.1162,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-29",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-29",
+      "shard_index": 64,
+      "area_2d": 0.004222102377634131,
+      "transform": {
+        "position": [
+          0.01614,
+          0.221718,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.118216,
+          -0.036
+        ],
+        "max": [
+          0.04842,
+          0.292612,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.4855,
+        -0.1162,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-30",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-30",
+      "shard_index": 65,
+      "area_2d": 0.004361993819571099,
+      "transform": {
+        "position": [
+          -0.049473,
+          0.197231,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.118216,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.254327,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.5588,
+        -0.1216,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-30",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-30",
+      "shard_index": 66,
+      "area_2d": 0.004361993819571099,
+      "transform": {
+        "position": [
+          0.049473,
+          0.197231,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.118216,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.254327,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.5588,
+        -0.1216,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-31",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-31",
+      "shard_index": 67,
+      "area_2d": 0.004236503286657034,
+      "transform": {
+        "position": [
+          -0.082807,
+          0.285631,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.020022,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.219149,
+          -0.020022
+        ],
+        "max": [
+          -0.04842,
+          0.383417,
+          0.020022
+        ]
+      },
+      "explode_vector": [
+        -0.6322,
+        -0.1022,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-31",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-31",
+      "shard_index": 68,
+      "area_2d": 0.004236503286657034,
+      "transform": {
+        "position": [
+          0.082807,
+          0.285631,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.020022,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.04842,
+          0.219149,
+          -0.020022
+        ],
+        "max": [
+          0.1,
+          0.383417,
+          0.020022
+        ]
+      },
+      "explode_vector": [
+        0.6322,
+        -0.1022,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-center-spine-4",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "center-spine",
+      "pair_id": null,
+      "shard_index": 69,
+      "area_2d": 0.006407169488679627,
+      "transform": {
+        "position": [
+          0,
+          0.046178,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.037739,
+          -0.051561,
+          -0.036
+        ],
+        "max": [
+          0.037739,
+          0.118216,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        -0.0171,
+        -0.24
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-32",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-32",
+      "shard_index": 70,
+      "area_2d": 0.00422133168615123,
+      "transform": {
+        "position": [
+          -0.045913,
+          0.136415,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.07188,
+          -0.036
+        ],
+        "max": [
+          0,
+          0.219149,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        -0.551,
+        -0.135,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-32",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-32",
+      "shard_index": 71,
+      "area_2d": 0.00422133168615123,
+      "transform": {
+        "position": [
+          0.045913,
+          0.136415,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.036,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          0.07188,
+          -0.036
+        ],
+        "max": [
+          0.1,
+          0.219149,
+          0.036
+        ]
+      },
+      "explode_vector": [
+        0.551,
+        -0.135,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-33",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-33",
+      "shard_index": 72,
+      "area_2d": 0.004643115322703948,
+      "transform": {
+        "position": [
+          -0.079246,
+          0.120343,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.023546,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          0.07,
+          -0.023546
+        ],
+        "max": [
+          -0.037739,
+          0.219149,
+          0.023546
+        ]
+      },
+      "explode_vector": [
+        -0.6243,
+        -0.1385,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-33",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-33",
+      "shard_index": 73,
+      "area_2d": 0.004643115322703948,
+      "transform": {
+        "position": [
+          0.079246,
+          0.120343,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.023546,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.037739,
+          0.07,
+          -0.023546
+        ],
+        "max": [
+          0.1,
+          0.219149,
+          0.023546
+        ]
+      },
+      "explode_vector": [
+        0.6243,
+        -0.1385,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-34",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-34",
+      "shard_index": 74,
+      "area_2d": 0.0038782940748003187,
+      "transform": {
+        "position": [
+          -0.045913,
+          0.030106,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03506,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          -0.051561,
+          -0.03506
+        ],
+        "max": [
+          0,
+          0.07188,
+          0.03506
+        ]
+      },
+      "explode_vector": [
+        -0.551,
+        -0.1584,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-34",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-34",
+      "shard_index": 75,
+      "area_2d": 0.0038782940748003187,
+      "transform": {
+        "position": [
+          0.045913,
+          0.030106,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03506,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.051561,
+          -0.03506
+        ],
+        "max": [
+          0.1,
+          0.07188,
+          0.03506
+        ]
+      },
+      "explode_vector": [
+        0.551,
+        -0.1584,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-35",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-35",
+      "shard_index": 76,
+      "area_2d": 0.003766413290329293,
+      "transform": {
+        "position": [
+          -0.04823,
+          -0.018041,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03506,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          -0.072563,
+          -0.03506
+        ],
+        "max": [
+          0,
+          0.07,
+          0.03506
+        ]
+      },
+      "explode_vector": [
+        -0.5561,
+        -0.169,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-35",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-35",
+      "shard_index": 77,
+      "area_2d": 0.003766413290329293,
+      "transform": {
+        "position": [
+          0.04823,
+          -0.018041,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03506,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.072563,
+          -0.03506
+        ],
+        "max": [
+          0.1,
+          0.07,
+          0.03506
+        ]
+      },
+      "explode_vector": [
+        0.5561,
+        -0.169,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-36",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-36",
+      "shard_index": 78,
+      "area_2d": 0.0028485337519840734,
+      "transform": {
+        "position": [
+          -0.014897,
+          -0.101054,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03506,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.044691,
+          -0.179038,
+          -0.03506
+        ],
+        "max": [
+          0,
+          -0.051561,
+          0.03506
+        ]
+      },
+      "explode_vector": [
+        -0.4828,
+        -0.1872,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-36",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-36",
+      "shard_index": 79,
+      "area_2d": 0.0028485337519840734,
+      "transform": {
+        "position": [
+          0.014897,
+          -0.101054,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.03506,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.179038,
+          -0.03506
+        ],
+        "max": [
+          0.044691,
+          -0.051561,
+          0.03506
+        ]
+      },
+      "explode_vector": [
+        0.4828,
+        -0.1872,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-37",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-37",
+      "shard_index": 80,
+      "area_2d": 0.0038243962751472963,
+      "transform": {
+        "position": [
+          -0.045835,
+          -0.126888,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.031881,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.092813,
+          -0.179038,
+          -0.031881
+        ],
+        "max": [
+          0,
+          -0.072563,
+          0.031881
+        ]
+      },
+      "explode_vector": [
+        -0.5508,
+        -0.1929,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-37",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-37",
+      "shard_index": 81,
+      "area_2d": 0.0038243962751472963,
+      "transform": {
+        "position": [
+          0.045835,
+          -0.126888,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.031881,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.179038,
+          -0.031881
+        ],
+        "max": [
+          0.092813,
+          -0.072563,
+          0.031881
+        ]
+      },
+      "explode_vector": [
+        0.5508,
+        -0.1929,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-38",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-38",
+      "shard_index": 82,
+      "area_2d": 0.0052114777677091636,
+      "transform": {
+        "position": [
+          -0.079919,
+          -0.043304,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 5,
+        "max_half_z": 0.019949,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.1,
+          -0.129062,
+          -0.019949
+        ],
+        "max": [
+          -0.044691,
+          0.07,
+          0.019949
+        ]
+      },
+      "explode_vector": [
+        -0.6258,
+        -0.1745,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-38",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-38",
+      "shard_index": 83,
+      "area_2d": 0.005211477767709162,
+      "transform": {
+        "position": [
+          0.079919,
+          -0.043304,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 5,
+        "max_half_z": 0.019949,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.044691,
+          -0.129062,
+          -0.019949
+        ],
+        "max": [
+          0.1,
+          0.07,
+          0.019949
+        ]
+      },
+      "explode_vector": [
+        0.6258,
+        -0.1745,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-center-spine-5",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "center-spine",
+      "pair_id": null,
+      "shard_index": 84,
+      "area_2d": 0.004066434173147749,
+      "transform": {
+        "position": [
+          0,
+          -0.260528,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.031881,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.024639,
+          -0.344077,
+          -0.031881
+        ],
+        "max": [
+          0.024639,
+          -0.179038,
+          0.031881
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        -0.1029,
+        0.24
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-39",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-39",
+      "shard_index": 85,
+      "area_2d": 0.004301782718885369,
+      "transform": {
+        "position": [
+          -0.039151,
+          -0.188857,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.031881,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.092813,
+          -0.258469,
+          -0.031881
+        ],
+        "max": [
+          0,
+          -0.129062,
+          0.031881
+        ]
+      },
+      "explode_vector": [
+        -0.5361,
+        -0.2065,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-39",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-39",
+      "shard_index": 86,
+      "area_2d": 0.004301782718885369,
+      "transform": {
+        "position": [
+          0.039151,
+          -0.188857,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.031881,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.258469,
+          -0.031881
+        ],
+        "max": [
+          0.092813,
+          -0.129062,
+          0.031881
+        ]
+      },
+      "explode_vector": [
+        0.5361,
+        -0.2065,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-40",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-40",
+      "shard_index": 87,
+      "area_2d": 0.004958761336203292,
+      "transform": {
+        "position": [
+          -0.064084,
+          -0.231188,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 5,
+        "max_half_z": 0.020503,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.092813,
+          -0.3075,
+          -0.020503
+        ],
+        "max": [
+          -0.024639,
+          -0.129062,
+          0.020503
+        ]
+      },
+      "explode_vector": [
+        -0.591,
+        -0.2159,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-40",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-40",
+      "shard_index": 88,
+      "area_2d": 0.004958761336203292,
+      "transform": {
+        "position": [
+          0.064084,
+          -0.231188,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 5,
+        "max_half_z": 0.020503,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.024639,
+          -0.3075,
+          -0.020503
+        ],
+        "max": [
+          0.092813,
+          -0.129062,
+          0.020503
+        ]
+      },
+      "explode_vector": [
+        0.591,
+        -0.2159,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-41",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-41",
+      "shard_index": 89,
+      "area_2d": 0.0026526559043480048,
+      "transform": {
+        "position": [
+          -0.03238,
+          -0.303349,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02393,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.0725,
+          -0.344077,
+          -0.02393
+        ],
+        "max": [
+          0,
+          -0.258469,
+          0.02393
+        ]
+      },
+      "explode_vector": [
+        -0.5212,
+        -0.2317,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-41",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-41",
+      "shard_index": 90,
+      "area_2d": 0.0026526559043480048,
+      "transform": {
+        "position": [
+          0.03238,
+          -0.303349,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02393,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.344077,
+          -0.02393
+        ],
+        "max": [
+          0.0725,
+          -0.258469,
+          0.02393
+        ]
+      },
+      "explode_vector": [
+        0.5212,
+        -0.2317,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-42",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-42",
+      "shard_index": 91,
+      "area_2d": 0.0020641695742567422,
+      "transform": {
+        "position": [
+          -0.032501,
+          -0.346661,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02393,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.0725,
+          -0.388405,
+          -0.02393
+        ],
+        "max": [
+          0,
+          -0.3075,
+          0.02393
+        ]
+      },
+      "explode_vector": [
+        -0.5215,
+        -0.2413,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-42",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-42",
+      "shard_index": 92,
+      "area_2d": 0.0020641695742567422,
+      "transform": {
+        "position": [
+          0.032501,
+          -0.346661,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02393,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.388405,
+          -0.02393
+        ],
+        "max": [
+          0.0725,
+          -0.3075,
+          0.02393
+        ]
+      },
+      "explode_vector": [
+        0.5215,
+        -0.2413,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-43",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-43",
+      "shard_index": 93,
+      "area_2d": 0.0012793873359462872,
+      "transform": {
+        "position": [
+          -0.008334,
+          -0.392966,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02393,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.025002,
+          -0.446418,
+          -0.02393
+        ],
+        "max": [
+          0,
+          -0.344077,
+          0.02393
+        ]
+      },
+      "explode_vector": [
+        -0.4683,
+        -0.2515,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-43",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-43",
+      "shard_index": 94,
+      "area_2d": 0.0012793873359462872,
+      "transform": {
+        "position": [
+          0.008334,
+          -0.392966,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.02393,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.446418,
+          -0.02393
+        ],
+        "max": [
+          0.025002,
+          -0.344077,
+          0.02393
+        ]
+      },
+      "explode_vector": [
+        0.4683,
+        -0.2515,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-44",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-44",
+      "shard_index": 95,
+      "area_2d": 0.001144323255680953,
+      "transform": {
+        "position": [
+          -0.025865,
+          -0.416916,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.016503,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.052593,
+          -0.446418,
+          -0.016503
+        ],
+        "max": [
+          0,
+          -0.388405,
+          0.016503
+        ]
+      },
+      "explode_vector": [
+        -0.5069,
+        -0.2567,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-44",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-44",
+      "shard_index": 96,
+      "area_2d": 0.001144323255680953,
+      "transform": {
+        "position": [
+          0.025865,
+          -0.416916,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 3,
+        "max_half_z": 0.016503,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0,
+          -0.446418,
+          -0.016503
+        ],
+        "max": [
+          0.052593,
+          -0.388405,
+          0.016503
+        ]
+      },
+      "explode_vector": [
+        0.5069,
+        -0.2567,
+        -0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-left-45",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "left",
+      "pair_id": "pair-45",
+      "shard_index": 97,
+      "area_2d": 0.001811698520259029,
+      "transform": {
+        "position": [
+          -0.050327,
+          -0.370412,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.012715,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.0725,
+          -0.415926,
+          -0.012715
+        ],
+        "max": [
+          -0.025002,
+          -0.3075,
+          0.012715
+        ]
+      },
+      "explode_vector": [
+        -0.5607,
+        -0.2465,
+        0.0
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-right-45",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "right",
+      "pair_id": "pair-45",
+      "shard_index": 98,
+      "area_2d": 0.001811698520259029,
+      "transform": {
+        "position": [
+          0.050327,
+          -0.370412,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 4,
+        "max_half_z": 0.012715,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          0.025002,
+          -0.415926,
+          -0.012715
+        ],
+        "max": [
+          0.0725,
+          -0.3075,
+          0.012715
+        ]
+      },
+      "explode_vector": [
+        0.5607,
+        -0.2465,
+        0.14
+      ],
+      "web_tri_budget": 160
+    },
+    {
+      "id": "shard-center-tip-bottom",
+      "group": "shards_assembly",
+      "parent": "Shards_Group",
+      "module": "pipeline.builders.shards_part",
+      "material": "mat_quartz_outer",
+      "symmetry": "bilateral_x",
+      "role": "center-tip-bottom",
+      "pair_id": null,
+      "shard_index": 99,
+      "area_2d": 0.009312447472451075,
+      "transform": {
+        "position": [
+          0,
+          -0.492531,
+          0.0
+        ],
+        "rotation_rad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "dimensions": {
+        "vertex_count_2d": 10,
+        "max_half_z": 0.016503,
+        "bevel_width": 0.0007,
+        "bevel_segments": 1
+      },
+      "expected_bounds": {
+        "min": [
+          -0.052593,
+          -0.61,
+          -0.016503
+        ],
+        "max": [
+          0.052593,
+          -0.415926,
+          0.016503
+        ]
+      },
+      "explode_vector": [
+        0.0,
+        -0.1679,
+        -0.24
+      ],
+      "web_tri_budget": 160
+    }
+  ]
+}

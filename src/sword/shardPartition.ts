@@ -121,8 +121,8 @@ function ensureCCW(poly: Vec2[]): Vec2[] {
 
 /**
  * Deterministically partitions the exact convex `v16` blade outline (`buildBladeOutline2D(12)`)
- * into 31 razor-sharp, strictly left-right mirrored, zero-gap, zero-overlap 2D crystal splinters
- * (sharp diamond tips, sandwiched acute centerline diamonds, and elongated acute blade-dagger pairs)
+ * into 100 razor-sharp, strictly left-right mirrored, zero-gap, zero-overlap 2D crystal splinters
+ * (1 upper spear tip + 1 lower fang tip + 6 centerline spine diamonds + 46 mirrored left/right pairs)
  * and extracts every deduplicated internal fracture seam segment.
  */
 export function partitionBladeShards(seed = DEFAULT_SEED): BladePartitionResult {
@@ -137,41 +137,53 @@ export function partitionBladeShards(seed = DEFAULT_SEED): BladePartitionResult 
       bottomIdx = i;
     }
   }
-  // Walking backward from outline.length -> bottomIdx visits the right (+X) side from top to bottom
-  // Right-side lower Bezier vertices start at refY = 208 down to refY = 276 (13 vertices: indices 0..12)
   const rightAll: Vec2[] = [outline[0]];
   for (let i = outline.length - 1; i >= bottomIdx; i--) {
     rightAll.push(outline[i]);
   }
   // rightAll = [top(4), corner1(48), corner2(108), bez0(208), bez1, ..., bez12(276)]
   const C0 = clonePt(rightAll[0]); // (0, 4)
-  const R1 = clonePt(rightAll[1]); // (7, 48)
-  const R2 = clonePt(rightAll[2]); // (10, 108)
-  const lowerBezierRight = rightAll.slice(3); // length 13: index 0 is (10, 208), index 12 is (0, 276)
-  const R5 = clonePt(lowerBezierRight[0]); // (10, 208)
+  const R_CORNER1 = clonePt(rightAll[1]); // (7, 48)
+  const R_CORNER2 = clonePt(rightAll[2]); // (10, 108)
+  const lowerBezierRight = rightAll.slice(3); // length 13: bez[0]=(10,208) .. bez[12]=(0,276)
 
-  // Irregular seeded right-edge stations along parallel blade (y ∈ [108, 208])
   const edgeRightAt = (refY: number): Vec2 => refToWorld(getBladeHalfWidthAtRefY(refY), refY);
-  const R3 = edgeRightAt(144 + range(-3.5, 3.5));
-  const R4 = edgeRightAt(176 + range(-3.5, 3.5));
-  const bezSplitIdx = 5; // t = 5/12 (~refY = 241.9)
-  const R6 = clonePt(lowerBezierRight[bezSplitIdx]);
 
-  // Staggered centerline spine vertices (strictly interleaved with outer edge vertices for steep sharp diagonals)
-  const C1 = refToWorld(0, 67 + range(-3.0, 3.0));
-  const C2 = refToWorld(0, 100 + range(-3.0, 3.0));
-  const C3 = refToWorld(0, 136 + range(-3.0, 3.0));
-  const C4 = refToWorld(0, 169 + range(-3.0, 3.0));
-  const C5 = refToWorld(0, 212 + range(-2.0, 2.0));
-  const C6 = refToWorld(0, 234 + range(-1.8, 1.8));
+  // 14 right-edge stations (preserving exact outline corners at 48, 108, and lower Bezier vertices)
+  const R0 = edgeRightAt(28 + range(-1.2, 1.2));
+  const R1 = R_CORNER1; // exact (7, 48)
+  const R2 = edgeRightAt(68 + range(-1.8, 1.8));
+  const R3 = edgeRightAt(88 + range(-1.8, 1.8));
+  const R4 = R_CORNER2; // exact (10, 108)
+  const R5 = edgeRightAt(124 + range(-1.8, 1.8));
+  const R6 = edgeRightAt(142 + range(-1.8, 1.8));
+  const R7 = edgeRightAt(158 + range(-1.8, 1.8));
+  const R8 = edgeRightAt(176 + range(-1.8, 1.8));
+  const R9 = edgeRightAt(192 + range(-1.8, 1.8));
+  const bez0 = 0; // (10, 208)
+  const bez1 = 3; // ~227
+  const bez2 = 6; // ~246
+  const bez3 = 8; // ~257
 
-  // Interior sharp kite vertices for the 3 sandwiched centerline diamonds (strictly inside each diamond band)
-  const M1 = refToWorld(4.8 + range(-0.7, 0.7), 119 + range(-2.5, 2.5));
-  const M2 = refToWorld(5.1 + range(-0.7, 0.7), 191 + range(-2.5, 2.5));
-  const M3 = refToWorld(4.3 + range(-0.5, 0.5), 223 + range(-1.5, 1.5));
+  // 14 staggered centerline spine vertices (interleaved with right-edge stations for steep acute fractures)
+  const C1 = refToWorld(0, 40 + range(-1.2, 1.2));
+  const C2 = refToWorld(0, 56 + range(-1.4, 1.4));
+  const C3 = refToWorld(0, 76 + range(-1.4, 1.4));
+  const C4 = refToWorld(0, 94 + range(-1.4, 1.4));
+  const C5 = refToWorld(0, 114 + range(-1.4, 1.4));
+  const C6 = refToWorld(0, 130 + range(-1.4, 1.4));
+  const C7 = refToWorld(0, 150 + range(-1.4, 1.4));
+  const C8 = refToWorld(0, 166 + range(-1.4, 1.4));
+  const C9 = refToWorld(0, 186 + range(-1.4, 1.4));
+  const C10 = refToWorld(0, 202 + range(-1.4, 1.4));
+  const C11 = refToWorld(0, 220 + range(-1.2, 1.2));
+  const C12 = refToWorld(0, 234 + range(-1.1, 1.1));
+  const C13 = refToWorld(0, 250 + range(-1.0, 1.0));
+  const C14 = refToWorld(0, 260 + range(-0.8, 0.8));
 
   const shards: BladeShard2D[] = [];
   let pairCounter = 0;
+  let spineCounter = 0;
 
   const pushShard = (id: string, role: ShardRole, pairId: string | null, rawPoly: Vec2[]): void => {
     const polygon = ensureCCW(rawPoly.map(clonePt));
@@ -189,48 +201,92 @@ export function partitionBladeShards(seed = DEFAULT_SEED): BladePartitionResult 
     pairCounter += 1;
   };
 
-  // 1. Razor-sharp self-symmetrical upper spear-tip diamond
-  pushShard('shard-center-tip-top', 'center-tip-top', null, [C0, mirrorX(R1), C1, R1]);
+  /**
+   * Compute an interior point strictly inside convex quad (ca, ra, rb, cb) via bilinear weights
+   * u in (0, 1) along X (center -> edge) and v in (0, 1) along Y (top -> bottom).
+   */
+  const quadInterior = (ca: Vec2, ra: Vec2, rb: Vec2, cb: Vec2, u: number, v: number): Vec2 => {
+    const topX = ca.x + (ra.x - ca.x) * u;
+    const topY = ca.y + (ra.y - ca.y) * u;
+    const botX = cb.x + (rb.x - cb.x) * u;
+    const botY = cb.y + (rb.y - cb.y) * u;
+    return {
+      x: topX + (botX - topX) * v,
+      y: topY + (botY - topY) * v,
+    };
+  };
 
-  // 2. Band 1 — Upper bevel steep diagonal pair (R1(48) -> R2(108), C1(~67) -> C2(~100))
-  // Steep diagonal C1 -> R2 yields two razor-sharp elongated daggers
-  pushMirroredPair([R1, C1, R2]);
-  pushMirroredPair([C1, C2, R2]);
+  /**
+   * Emits a 7-shard Diamond Band: 1 self-symmetric centerline diamond + 3 mirrored side pairs.
+   * `outerChain` walks from top-right vertex down to bottom-right vertex along the exact blade edge.
+   */
+  const pushDiamondBand = (ca: Vec2, cb: Vec2, outerChain: Vec2[], uFactor = 0.36): void => {
+    const ra = outerChain[0];
+    const rb = outerChain[outerChain.length - 1];
+    const u = uFactor + range(-0.04, 0.04);
+    const v = 0.5 + range(-0.06, 0.06);
+    // Keep M.y strictly between ca.y and cb.y so the center diamond [ca, mirror(M), cb, M] stays strictly convex
+    const rawM = quadInterior(ca, ra, rb, cb, u, v);
+    const minY = Math.min(ca.y, cb.y);
+    const maxY = Math.max(ca.y, cb.y);
+    const padY = (maxY - minY) * 0.22;
+    const M: Vec2 = {
+      x: rawM.x,
+      y: Math.max(minY + padY, Math.min(maxY - padY, rawM.y)),
+    };
 
-  // 3. Band 2 — Upper-mid sharp diamond band (C2 -> C3, R2 -> R3, interior M1)
-  pushShard('shard-center-spine-0', 'center-spine', null, [C2, mirrorX(M1), C3, M1]);
-  pushMirroredPair([R2, C2, M1]);
-  pushMirroredPair([R2, M1, R3]);
-  pushMirroredPair([M1, C3, R3]);
+    pushShard(`shard-center-spine-${spineCounter++}`, 'center-spine', null, [ca, mirrorX(M), cb, M]);
+    pushMirroredPair([ra, ca, M]);
+    const outerShard: Vec2[] = [M];
+    for (let i = outerChain.length - 1; i >= 0; i--) {
+      outerShard.push(outerChain[i]);
+    }
+    pushMirroredPair(outerShard);
+    pushMirroredPair([M, cb, rb]);
+  };
 
-  // 4. Band 3 — Mid-blade opposite-slant steep diagonal pair (R3 -> R4, C3 -> C4)
-  // Diagonal R3 -> C4 alternates fracture direction so shards feel organically shattered
-  pushMirroredPair([R3, C3, C4]);
-  pushMirroredPair([R3, C4, R4]);
+  /**
+   * Emits an 8-shard Quad-Split Band: 4 mirrored acute crystal splinters meeting at interior point M.
+   */
+  const pushQuadSplitBand = (ca: Vec2, cb: Vec2, outerChain: Vec2[], uFactor = 0.46): void => {
+    const ra = outerChain[0];
+    const rb = outerChain[outerChain.length - 1];
+    const M = quadInterior(ca, ra, rb, cb, uFactor + range(-0.05, 0.05), 0.5 + range(-0.07, 0.07));
+    pushMirroredPair([ra, ca, M]);
+    pushMirroredPair([ca, cb, M]);
+    pushMirroredPair([M, cb, rb]);
+    const outerShard: Vec2[] = [M];
+    for (let i = outerChain.length - 1; i >= 0; i--) {
+      outerShard.push(outerChain[i]);
+    }
+    pushMirroredPair(outerShard);
+  };
 
-  // 5. Band 4 — Lower-mid sharp diamond band (C4 -> C5, R4 -> R5(208), interior M2)
-  pushShard('shard-center-spine-1', 'center-spine', null, [C4, mirrorX(M2), C5, M2]);
-  pushMirroredPair([R4, C4, M2]);
-  pushMirroredPair([R4, M2, R5]);
-  pushMirroredPair([M2, C5, R5]);
+  // 1. Upper spear-tip diamond (1 shard)
+  pushShard('shard-center-tip-top', 'center-tip-top', null, [C0, mirrorX(R0), C1, R0]);
 
-  // 6. Band 5 — Smooth lower Bezier diamond band (C5 -> C6, R5(bez0) -> R6(bez5), interior M3)
-  pushShard('shard-center-spine-2', 'center-spine', null, [C5, mirrorX(M3), C6, M3]);
-  pushMirroredPair([R5, C5, M3]);
-  // Outer curve shard hugs exact lower Bezier segments bez0..bez5 with razor-sharp inner apex at M3
-  const lowerOuterCurveShard: Vec2[] = [M3];
-  for (let i = bezSplitIdx; i >= 0; i--) {
-    lowerOuterCurveShard.push(lowerBezierRight[i]);
-  }
-  pushMirroredPair(lowerOuterCurveShard);
-  pushMirroredPair([M3, C6, R6]);
+  // 2. Thirteen alternating Quad-Split (8 shards) & Diamond (7 shards) bands = 7*8 + 6*7 = 98 shards
+  pushQuadSplitBand(C1, C2, [R0, R1], 0.44);
+  pushDiamondBand(C2, C3, [R1, R2], 0.35);
+  pushQuadSplitBand(C3, C4, [R2, R3], 0.46);
+  pushDiamondBand(C4, C5, [R3, R4], 0.35);
+  pushQuadSplitBand(C5, C6, [R4, R5], 0.46);
+  pushDiamondBand(C6, C7, [R5, R6], 0.34);
+  pushQuadSplitBand(C7, C8, [R6, R7], 0.46);
+  pushDiamondBand(C8, C9, [R7, R8], 0.34);
+  pushQuadSplitBand(C9, C10, [R8, R9], 0.46);
+  pushDiamondBand(C10, C11, [R9, lowerBezierRight[bez0]], 0.34);
+  pushQuadSplitBand(C11, C12, lowerBezierRight.slice(bez0, bez1 + 1), 0.45);
+  pushDiamondBand(C12, C13, lowerBezierRight.slice(bez1, bez2 + 1), 0.34);
+  pushQuadSplitBand(C13, C14, lowerBezierRight.slice(bez2, bez3 + 1), 0.44);
 
-  // 7. Razor-sharp self-symmetrical lower fang tip (C6 -> smooth Bezier arc -> bottom tip -> mirrored arc)
-  const bottomTipPoly: Vec2[] = [C6];
-  for (let i = bezSplitIdx; i < lowerBezierRight.length; i++) {
+  // 3. Lower fang tip hugging exact remaining Bezier vertices bez3..bez12 (1 shard)
+  // Total = 1 + 98 + 1 = 100 shards
+  const bottomTipPoly: Vec2[] = [C14];
+  for (let i = bez3; i < lowerBezierRight.length; i++) {
     bottomTipPoly.push(mirrorX(lowerBezierRight[i]));
   }
-  for (let i = lowerBezierRight.length - 2; i >= bezSplitIdx; i--) {
+  for (let i = lowerBezierRight.length - 2; i >= bez3; i--) {
     bottomTipPoly.push(lowerBezierRight[i]);
   }
   pushShard('shard-center-tip-bottom', 'center-tip-bottom', null, bottomTipPoly);

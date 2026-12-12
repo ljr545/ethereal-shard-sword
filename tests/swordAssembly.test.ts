@@ -3,7 +3,7 @@ import { createSwordRig } from '../src/sword/swordAssembly';
 import { getGuardShardSpecs, getHiltSpec } from '../src/sword/blueprint';
 
 describe('sword assembly and nebula animation', () => {
-  it('builds named hierarchy (BladeShards 25–35, GuardShards 6, Hilt 1) with clean exportGroup isolation', () => {
+  it('builds named hierarchy (BladeShards 100, GuardShards 6, Hilt 1) with clean exportGroup isolation', () => {
     const rig = createSwordRig(2026);
     expect(rig.bladeShardsGroup.name).toBe('BladeShards');
     expect(rig.guardShardsGroup.name).toBe('GuardShards');
@@ -11,8 +11,7 @@ describe('sword assembly and nebula animation', () => {
     expect(rig.seamlessBladeMesh.name).toBe('SeamlessBladeShell');
     expect(rig.seamFlashLines.name).toBe('SeamFlashLines');
 
-    expect(rig.bladeShardsGroup.children.length).toBeGreaterThanOrEqual(25);
-    expect(rig.bladeShardsGroup.children.length).toBeLessThanOrEqual(35);
+    expect(rig.bladeShardsGroup.children).toHaveLength(100);
     expect(rig.guardShardsGroup.children).toHaveLength(6);
 
     // exportGroup must contain ONLY BladeShards, GuardShards, and Hilt
