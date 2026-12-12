@@ -8,6 +8,14 @@
 - **六步无头 Blender + 盲审建模管线 & 工程拆解视图**：通过 `pipeline/parts.json`（111 零件）+ 纯数学/SAT 防碰撞预验算 + 模块化无头 Blender Python 建模 + 三维 BVH 质检 + Colab GPU 4K 渲染脚本，导出 `public/models/sword_parts.glb`，网页端支持一键切换 **「Blender 100片拆解」** 并点击任意零件查看编号。
 - **一键导出 `.glb`**：按当前画面姿态导出纯净的独立碎片、护手与剑柄 3D 模型。
 
+## 照片级 4K Cycles 渲染展示（100 片碎刃版）
+
+所有 7 张高精渲染图保存在 [`renders/colab_photoreal_100shards/`](renders/colab_photoreal_100shards/)（Colab A100 Cycles OPTIX 256 采样 / 24 弹射 / 3 通道 RGB 柯西色散 + `Volume Absorption` 物理吸光 + 内部冰裂）：
+
+- 45° 英雄视图：[`04_hero_45.png`](renders/colab_photoreal_100shards/04_hero_45.png)
+- 4K 100 片碎刃爆发：[`06_colab_4k_hero_100shards_burst.png`](renders/colab_photoreal_100shards/06_colab_4k_hero_100shards_burst.png)
+- 晶体切面与内部冰裂微距：[`07_colab_macro_crystal_detail.png`](renders/colab_photoreal_100shards/07_colab_macro_crystal_detail.png)
+
 ## 本地运行
 
 ```bash
