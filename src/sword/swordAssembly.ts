@@ -126,9 +126,10 @@ export function createSwordRig(
     const shardMat = crystalContext.createMaterialForGeometry(geom, {
       ior: 1.544,
       bounces: 4,
-      aberrationStrength: 0.02,
-      absorption: new THREE.Vector3(1.55, 0.45, 0.09),
-      envIntensity: 1.32,
+      aberrationStrength: 0.0038,
+      absorption: new THREE.Vector3(1.05, 0.30, 0.05),
+      envIntensity: 1.08,
+      refractionStrength: 0.06,
     });
     const mesh = new THREE.Mesh(geom, shardMat);
     mesh.name = shard.id;
@@ -181,11 +182,12 @@ export function createSwordRig(
   );
   geometriesToDispose.push(sharedGuardGeom);
   const sharedGuardMat = crystalContext.createMaterialForGeometry(sharedGuardGeom, {
-    ior: 1.56,
+    ior: 1.555,
     bounces: 4,
-    aberrationStrength: 0.022,
-    absorption: new THREE.Vector3(1.4, 0.4, 0.08),
-    envIntensity: 1.34,
+    aberrationStrength: 0.0042,
+    absorption: new THREE.Vector3(0.95, 0.28, 0.05),
+    envIntensity: 1.1,
+    refractionStrength: 0.065,
   });
 
   guardSpecs.forEach((spec) => {
@@ -238,11 +240,12 @@ export function createSwordRig(
   geometriesToDispose.push(hiltGeom);
 
   const hiltMat = crystalContext.createMaterialForGeometry(hiltGeom, {
-    ior: 1.56,
+    ior: 1.555,
     bounces: 5,
-    aberrationStrength: 0.024,
-    absorption: new THREE.Vector3(1.35, 0.38, 0.07),
-    envIntensity: 1.35,
+    aberrationStrength: 0.0045,
+    absorption: new THREE.Vector3(0.90, 0.26, 0.05),
+    envIntensity: 1.12,
+    refractionStrength: 0.07,
   });
   const hiltMesh = new THREE.Mesh(hiltGeom, hiltMat);
   hiltMesh.name = 'Hilt';
@@ -256,11 +259,12 @@ export function createSwordRig(
   geometriesToDispose.push(seamlessBladeGeom);
 
   const seamlessBladeMat = crystalContext.createMaterialForGeometry(seamlessBladeGeom, {
-    ior: 1.55,
+    ior: 1.544,
     bounces: 4,
-    aberrationStrength: 0.02,
-    absorption: new THREE.Vector3(1.5, 0.42, 0.08),
-    envIntensity: 1.32,
+    aberrationStrength: 0.0038,
+    absorption: new THREE.Vector3(1.0, 0.28, 0.05),
+    envIntensity: 1.06,
+    refractionStrength: 0.06,
   });
   const seamlessBladeMesh = new THREE.Mesh(seamlessBladeGeom, seamlessBladeMat);
   seamlessBladeMesh.name = 'SeamlessBladeShell';

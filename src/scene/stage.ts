@@ -14,6 +14,8 @@ export interface StageContext {
   renderer: THREE.WebGLRenderer;
   controls: OrbitControls;
   composer: EffectComposer;
+  backgroundTexture: THREE.Texture;
+  registerForegroundObject(obj: THREE.Object3D): void;
   onHdrEnvLoaded(cb: (hdrEquirect: THREE.Texture) => void): void;
   update(dt: number, disperseAmount?: number, flashIntensity?: number): void;
   resize(): void;
@@ -153,15 +155,14 @@ function createRefractionBackdrop(): {
         col += warmPlatinum * pow(n1, 2.2) * diagBand * 0.85;
         col += champagneDust * pow(max(0.0, n1 * n2 - 0.22), 2.5) * diagBand * 1.4;
 
-        // Crisp architectural silver-ice caustic light filaments behind the blade so Snell's-law
-        // optical refraction visibly bends and magnifies them through every crystal facet
-        float stripeWave = sin((p.x * 9.5 + p.y * 4.2) + n1 * 1.9);
-        float fineFilament = pow(max(0.0, 1.0 - abs(stripeWave)), 34.0) * exp(-dot(p, p) * 1.15);
-        col += vec3(0.82, 0.88, 0.94) * fineFilament * 0.24;
+        // Delicate fine starlight filaments (crisp & subtle, never thick wavy bands)
+        float stripeWave = sin((p.x * 8.4 + p.y * 4.8) + n1 * 1.8);
+        float fineFilament = pow(max(0.0, 1.0 - abs(stripeWave)), 58.0) * exp(-dot(p, p) * 1.45);
+        col += vec3(0.76, 0.80, 0.86) * fineFilament * 0.09;
 
-        // Subtle studio backlight gradient directly behind the sword so transparent crystal reads glassy, never black void
-        float coreHalo = exp(-dot(p * vec2(1.75, 0.78), p * vec2(1.75, 0.78)) * 2.1);
-        col += vec3(0.055, 0.068, 0.085) * coreHalo * 0.95;
+        // Deep obsidian studio backdrop gradient (rich dark contrast, never washed-out grey)
+        float coreHalo = exp(-dot(p * vec2(1.55, 0.88), p * vec2(1.55, 0.88)) * 2.6);
+        col += vec3(0.013, 0.016, 0.022) * coreHalo * 0.85;
 
         // Crisp multi-scale distant starfield (pure starlight white + subtle warm pale-gold pinpoints)
         vec2 starGrid1 = floor(vUv * vec2(155.0, 130.0));
@@ -591,6 +592,26 @@ export function createStage(container: HTMLElement): StageContext {
   controls.target.set(0.1, -0.24, 0);
   controls.update();
 
+  // Screen-space background render target for genuine see-through refraction behind the crystal sword
+  const dprInit = renderer.getPixelRatio();
+  const bgRenderTarget = new THREE.WebGLRenderTarget(
+    Math.max(1, Math.floor(width * dprInit)),
+    Math.max(1, Math.floor(height * dprInit)),
+    {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      type: THREE.HalfFloatType,
+      depthBuffer: true,
+    }
+  );
+  const foregroundObjects: THREE.Object3D[] = [];
+
+  function registerForegroundObject(obj: THREE.Object3D): void {
+    if (!foregroundObjects.includes(obj)) {
+      foregroundObjects.push(obj);
+    }
+  }
+
   // Tightened high-threshold Bloom so ONLY razor-sharp HDR crystal fire glints sparkle (zero milky haze)
   const composer = new EffectComposer(renderer);
   const renderPass = new RenderPass(scene, camera);
@@ -617,6 +638,19 @@ export function createStage(container: HTMLElement): StageContext {
     gapGlowLight.intensity = 2.0 + Math.sin(elapsed * 1.9) * 0.35 + flashIntensity * 2.5;
 
     controls.update();
+
+    // Pass 1: Capture clean live background (obsidian starfield + golden rings + particles) without the sword
+    const savedVis = foregroundObjects.map((o) => o.visible);
+    for (const o of foregroundObjects) o.visible = false;
+    const prevTarget = renderer.getRenderTarget();
+    renderer.setRenderTarget(bgRenderTarget);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(prevTarget);
+    for (let i = 0; i < foregroundObjects.length; i++) {
+      foregroundObjects[i].visible = savedVis[i];
+    }
+
+    // Pass 2: Final scene with genuinely transparent, BVH-refractive crystal sword + Bloom
     composer.render();
   }
 
@@ -627,6 +661,8 @@ export function createStage(container: HTMLElement): StageContext {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    const dpr = renderer.getPixelRatio();
+    bgRenderTarget.setSize(Math.max(1, Math.floor(w * dpr)), Math.max(1, Math.floor(h * dpr)));
     composer.setSize(w, h);
     bloomPass.resolution.set(w, h);
   }
@@ -642,6 +678,7 @@ export function createStage(container: HTMLElement): StageContext {
   function dispose(): void {
     disposed = true;
     loadedHdrEquirect?.dispose();
+    bgRenderTarget.dispose();
     controls.dispose();
     backdrop.dispose();
     particles.dispose();
@@ -660,6 +697,8 @@ export function createStage(container: HTMLElement): StageContext {
     renderer,
     controls,
     composer,
+    backgroundTexture: bgRenderTarget.texture,
+    registerForegroundObject,
     onHdrEnvLoaded,
     update,
     resize,

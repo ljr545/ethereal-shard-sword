@@ -5,6 +5,9 @@ export default defineConfig({
   server: {
     port: 5173,
     open: false,
+    watch: {
+      ignored: ['**/portfolio/**', '**/renders/**', '**/pipeline/**', '**/blender_export/**'],
+    },
   },
   test: {
     environment: 'jsdom',

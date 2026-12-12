@@ -8,14 +8,19 @@ export interface BvhCrystalOptions {
   absorption?: THREE.Vector3;
   tint?: THREE.Color;
   envIntensity?: number;
+  refractionStrength?: number;
 }
 
 export interface BvhCrystalContext {
   envMapUniform: { value: THREE.Texture };
+  sceneBgUniform: { value: THREE.Texture };
+  hasSceneBgUniform: { value: number };
   resolutionUniform: { value: THREE.Vector2 };
+  viewMatrixUniform: { value: THREE.Matrix4 };
   viewMatrixInverseUniform: { value: THREE.Matrix4 };
   projectionMatrixInverseUniform: { value: THREE.Matrix4 };
   setEnvMap(tex: THREE.Texture): void;
+  setSceneBgTexture(tex: THREE.Texture | null): void;
   updateCamera(camera: THREE.Camera, width: number, height: number): void;
   createMaterialForGeometry(
     geometry: THREE.BufferGeometry,
@@ -58,7 +63,10 @@ const FRAGMENT_SHADER = /* glsl */ `
 
   uniform BVH bvh;
   uniform sampler2D uEnvMap;
+  uniform sampler2D uSceneBgTex;
+  uniform float uHasSceneBg;
   uniform vec2 uResolution;
+  uniform mat4 uViewMatrix;
   uniform mat4 uViewMatrixInverse;
   uniform mat4 uProjectionMatrixInverse;
 
@@ -68,6 +76,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uAbsorption;
   uniform vec3 uTint;
   uniform float uEnvIntensity;
+  uniform float uRefractionStrength;
 
   const float PI = 3.14159265359;
   const float RECIPROCAL_PI = 0.31830988618;
@@ -79,30 +88,19 @@ const FRAGMENT_SHADER = /* glsl */ `
     return vec2(u, v);
   }
 
-  // Smooth, noise-free high-contrast jewelry studio sampling of the equirectangular HDRI
-  vec3 sampleCrystalEnv(vec3 dir, vec3 camDir) {
+  // Clean, noise-free, color-pure jewelry studio equirectangular sampling
+  vec3 sampleStudioEnv(vec3 dir, vec3 camDir) {
     vec2 uv = directionToEquirectUv(dir);
     vec2 smoothUv = directionToEquirectUv(camDir);
-    vec3 raw = textureGrad(uEnvMap, uv, dFdx(smoothUv), dFdy(smoothUv)).rgb;
-
-    // Preserve razor-bright HDR specular peaks while carving crisp dark studio contrast
-    // with soft highlight shoulder so broad crystal faces never clip flat white
-    float lum = dot(raw, vec3(0.2126, 0.7152, 0.0722));
-    float contrastGain = smoothstep(0.16, 1.30, lum) * 1.15 + 0.18;
-    vec3 graded = raw * contrastGain * uEnvIntensity;
-    graded = graded / (1.0 + graded * 0.22);
-
-    // Subtle dark-studio vertical negative-fill bands for diamond/quartz internal facet contrast
-    float studioBaffle = 0.36 + 0.64 * smoothstep(-0.28, 0.45, dir.y);
-    float stripAccent = pow(max(0.0, 1.0 - abs(dir.x * 0.85 - dir.z * 0.52)), 26.0) * 1.15
-                      + pow(max(0.0, 1.0 - abs(dir.x * 0.72 + dir.z * 0.69)), 32.0) * 0.85;
-
-    return graded * studioBaffle + vec3(0.92, 0.97, 1.0) * stripAccent * (0.28 + 0.72 * smoothstep(-0.3, 0.6, dir.y));
+    vec3 col = textureGrad(uEnvMap, uv, dFdx(smoothUv), dFdy(smoothUv)).rgb * uEnvIntensity;
+    // Soft highlight shoulder so razor reflections stay crisp without flat white clipping
+    return col / (1.0 + col * 0.22);
   }
 
   struct TraceResult {
     vec3 dir;
     float pathLen;
+    float tirCount;
   };
 
   TraceResult traceInternal(
@@ -116,13 +114,14 @@ const FRAGMENT_SHADER = /* glsl */ `
     if (dot(rd, rd) < 0.0001) {
       rd = reflect(rayDirWorld, normalWorld);
     }
-    vec3 ro = worldPos + rd * 0.0004;
+    // Tight epsilon suitable for thin 3mm crystal edges without skipping opposite walls
+    vec3 ro = worldPos + rd * 0.00012;
 
-    // Transform ray into object local space for exact BVH traversal
     ro = (invModel * vec4(ro, 1.0)).xyz;
     rd = normalize((invModel * vec4(rd, 0.0)).xyz);
 
     float totalDist = 0.0;
+    float tirCount = 0.0;
 
     for (int i = 0; i < 6; i++) {
       if (i >= uBounces) break;
@@ -139,24 +138,42 @@ const FRAGMENT_SHADER = /* glsl */ `
       }
 
       totalDist += dist;
-      vec3 hitPos = ro + rd * max(dist - 0.00035, 0.0);
+      vec3 hitPos = ro + rd * max(dist - 0.00012, 0.0);
 
-      // Attempt refraction back out into air (n1 = ior, n2 = 1.0)
       vec3 exitDir = refract(rd, faceNormal, ior);
       if (dot(exitDir, exitDir) > 0.0001) {
         rd = normalize(exitDir);
         break;
       }
 
-      // Physical Total Internal Reflection (TIR) off the opposite crystal facet!
+      // Physical Total Internal Reflection (TIR) off the opposite crystal facet
+      tirCount += 1.0;
       rd = normalize(reflect(rd, faceNormal));
-      ro = hitPos + rd * 0.001;
+      ro = hitPos + rd * 0.00025;
     }
 
     TraceResult res;
     res.dir = normalize(vModelMat3 * rd);
     res.pathLen = totalDist;
+    res.tirCount = tirCount;
     return res;
+  }
+
+  vec3 sampleSeeThroughBackground(vec2 screenUv, vec3 viewDirWorld, vec3 exitDirWorld, float pathLen) {
+    // Convert ray deflection (exitDir - viewDir) into camera-space UV offset for genuine Snell bending
+    vec3 deltaView = mat3(uViewMatrix) * (exitDirWorld - viewDirWorld);
+    float bendScale = uRefractionStrength * (0.45 + min(pathLen * 3.5, 1.2));
+    vec2 baseOffset = deltaView.xy * bendScale;
+
+    // Subtle physical quartz chromatic split on the transmitted background (zero tie-dye!)
+    vec2 uvR = clamp(screenUv + baseOffset * 0.94, vec2(0.002), vec2(0.998));
+    vec2 uvG = clamp(screenUv + baseOffset,        vec2(0.002), vec2(0.998));
+    vec2 uvB = clamp(screenUv + baseOffset * 1.06, vec2(0.002), vec2(0.998));
+
+    float r = texture2D(uSceneBgTex, uvR).r;
+    float g = texture2D(uSceneBgTex, uvG).g;
+    float b = texture2D(uSceneBgTex, uvB).b;
+    return vec3(r, g, b);
   }
 
   void main() {
@@ -171,38 +188,55 @@ const FRAGMENT_SHADER = /* glsl */ `
       N = -N;
     }
 
-    // 3-channel Cauchy RGB multi-bounce BVH internal ray tracing (true prism dispersion)
+    // Realistic optical quartz dispersion (subtle prism fire on steep angles, zero rainbow blotches!)
     float iorG = max(uIor, 1.02);
     float iorR = max(iorG * (1.0 - uAberration), 1.01);
-    float iorB = iorG * (1.0 + uAberration * 1.25);
+    float iorB = iorG * (1.0 + uAberration * 1.2);
 
     TraceResult trG = traceInternal(vWorldPosition, viewDir, N, iorG, vModelMatrixInverse);
     TraceResult trR = traceInternal(vWorldPosition, viewDir, N, iorR, vModelMatrixInverse);
     TraceResult trB = traceInternal(vWorldPosition, viewDir, N, iorB, vModelMatrixInverse);
 
-    vec3 envR = sampleCrystalEnv(trR.dir, directionCamPerfect);
-    vec3 envG = sampleCrystalEnv(trG.dir, directionCamPerfect);
-    vec3 envB = sampleCrystalEnv(trB.dir, directionCamPerfect);
+    // 1. Studio internal reflection & subtle prism fire along multi-bounce exit rays
+    vec3 envR = sampleStudioEnv(trR.dir, directionCamPerfect);
+    vec3 envG = sampleStudioEnv(trG.dir, directionCamPerfect);
+    vec3 envB = sampleStudioEnv(trB.dir, directionCamPerfect);
+    vec3 studioInternal = vec3(envR.r, envG.g, envB.b);
 
-    // Physical Beer-Lambert thickness absorption along the actual internal ray path length
-    vec3 transmittance = exp(-trG.pathLen * uAbsorption);
-    vec3 refracted = vec3(envR.r, envG.g, envB.b) * transmittance * uTint;
+    // 2. Real see-through refraction of the live scene behind the crystal (starfield, golden rings, obsidian space)
+    vec3 transmitted = studioInternal;
+    if (uHasSceneBg > 0.5) {
+      vec3 bgRefracted = sampleSeeThroughBackground(screenUv, viewDir, trG.dir, trG.pathLen);
+      // Direct pass-through rays (tirCount == 0) are genuinely crystal-clear see-through;
+      // multi-bounce TIR rays (tirCount >= 1) catch crisp internal studio brilliance & facet fire!
+      float tirWeight = clamp(trG.tirCount * 0.58 + 0.24, 0.24, 0.92);
+      // Combine live refracted background + internal crystal light caustics
+      transmitted = mix(bgRefracted * 1.12 + studioInternal * 0.34, studioInternal * 1.08 + bgRefracted * 0.28, tirWeight);
+    }
 
-    // Pure dielectric Schlick Fresnel (F0 = ((n-1)/(n+1))^2 ~ 0.0456 for quartz — zero metal look!)
+    // 3. Physical Beer-Lambert thickness absorption: thin edges stay water-clear white,
+    //    thicker spine & octahedron hilt gently deepen into cool glacial ice-blue
+    vec3 absorption = exp(-trG.pathLen * uAbsorption);
+    vec3 refracted = transmitted * absorption * uTint;
+
+    // 4. Pure dielectric Schlick Fresnel (F0 = 0.0456 for quartz — crystal glass, zero metal!)
     float f0 = pow((iorG - 1.0) / (iorG + 1.0), 2.0);
     float cosTheta = clamp(dot(-viewDir, N), 0.0, 1.0);
     float fresnel = f0 + (1.0 - f0) * pow(1.0 - cosTheta, 5.0);
 
     vec3 reflDir = reflect(viewDir, N);
-    vec3 reflected = sampleCrystalEnv(reflDir, directionCamPerfect);
+    vec3 reflected = sampleStudioEnv(reflDir, directionCamPerfect);
 
     vec3 color = mix(refracted, reflected, fresnel);
 
-    // Crisp dual pinpoint studio specular glints on cut crystal facets
-    vec3 keyDir1 = normalize(vec3(0.56, 0.64, 0.52));
-    vec3 keyDir2 = normalize(vec3(-0.62, 0.42, 0.66));
-    float spec1 = pow(max(dot(N, normalize(keyDir1 - viewDir)), 0.0), 320.0) * 1.65;
-    float spec2 = pow(max(dot(N, normalize(keyDir2 - viewDir)), 0.0), 220.0) * 0.95;
+    // 5. Crisp optical rim sheen & pinpoint diamond specular highlights on cut crystal facets
+    float rim = pow(1.0 - cosTheta, 3.6);
+    color += vec3(0.76, 0.91, 1.0) * rim * 0.32;
+
+    vec3 keyDir1 = normalize(vec3(0.58, 0.62, 0.52));
+    vec3 keyDir2 = normalize(vec3(-0.62, 0.38, 0.68));
+    float spec1 = pow(max(dot(N, normalize(keyDir1 - viewDir)), 0.0), 380.0) * 1.85;
+    float spec2 = pow(max(dot(N, normalize(keyDir2 - viewDir)), 0.0), 260.0) * 1.1;
     color += vec3(0.97, 0.99, 1.0) * (spec1 + spec2);
 
     gl_FragColor = vec4(color, 1.0);
@@ -213,17 +247,19 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 /**
- * Generates a 100% smooth, noise-free high-contrast jewelry studio equirectangular HDR texture
- * used immediately before the 2K alpine HDRI finishes loading (and as clean fallback in tests).
+ * Generates a 512x256 pure monochrome / glacial-ice high-contrast jewelry photography studio HDR dome:
+ * - Zero outdoor trees, brown dirt, or muddy colors (eliminates rainbow/camo blotches completely!)
+ * - Crisp narrow white softbox light strips separated by deep obsidian negative-fill zones so every
+ *   crystal facet shows authentic diamond/quartz black-and-white optical brilliance.
  */
-function createSmoothStudioFallbackEnv(): THREE.DataTexture {
-  const width = 256;
-  const height = 128;
+function createJewelryStudioHdrDome(): THREE.DataTexture {
+  const width = 512;
+  const height = 256;
   const data = new Float32Array(width * height * 4);
 
   for (let y = 0; y < height; y++) {
     const v = (y + 0.5) / height;
-    const phi = (v - 0.5) * Math.PI; // -pi/2 .. +pi/2
+    const phi = (v - 0.5) * Math.PI;
     const cosPhi = Math.cos(phi);
     const sinPhi = Math.sin(phi);
 
@@ -234,23 +270,35 @@ function createSmoothStudioFallbackEnv(): THREE.DataTexture {
       const dy = sinPhi;
       const dz = cosPhi * Math.sin(theta);
 
-      // Deep luxury studio backdrop with crisp smooth softbox light strips
-      let r = 0.025 + 0.03 * Math.max(0, dy);
-      let g = 0.038 + 0.045 * Math.max(0, dy);
-      let b = 0.065 + 0.06 * Math.max(0, dy);
+      // Deep cool-obsidian studio darkroom base (high contrast negative fill)
+      let r = 0.018 + 0.032 * Math.max(0.0, dy);
+      let g = 0.028 + 0.048 * Math.max(0.0, dy);
+      let b = 0.048 + 0.072 * Math.max(0.0, dy);
 
-      // Key vertical softbox (+X/+Z)
-      const strip1 = Math.exp(-Math.pow((dx - 0.62) * 5.2, 2.0) - Math.pow((dz - 0.58) * 5.2, 2.0));
-      // Cool ice-blue rim softbox (-X/+Z)
-      const strip2 = Math.exp(-Math.pow((dx + 0.68) * 5.5, 2.0) - Math.pow((dz - 0.45) * 5.5, 2.0));
-      // Overhead skylight band
-      const topBar = Math.exp(-Math.pow((dy - 0.88) * 4.5, 2.0));
-      // Back kicker strip
-      const backBar = Math.exp(-Math.pow((dx - 0.12) * 6.0, 2.0) - Math.pow((dz + 0.85) * 5.0, 2.0));
+      // 1. Primary razor-crisp vertical key softbox (pure daylight white)
+      const keyStrip = Math.exp(-Math.pow((dx - 0.62) * 7.5, 2.0) - Math.pow((dz - 0.58) * 7.5, 2.0))
+                     * (0.35 + 0.65 * Math.exp(-Math.pow((dy - 0.25) * 1.4, 2.0)));
 
-      r += strip1 * 4.6 + strip2 * 2.1 + topBar * 3.0 + backBar * 2.6;
-      g += strip1 * 4.8 + strip2 * 3.4 + topBar * 3.2 + backBar * 2.9;
-      b += strip1 * 5.0 + strip2 * 4.2 + topBar * 3.5 + backBar * 3.4;
+      // 2. Opposing glacial-cyan rim softbox (-X / +Z)
+      const rimCyan = Math.exp(-Math.pow((dx + 0.66) * 8.0, 2.0) - Math.pow((dz - 0.44) * 8.0, 2.0))
+                    * (0.3 + 0.7 * Math.exp(-Math.pow((dy - 0.1) * 1.5, 2.0)));
+
+      // 3. Overhead ring skylight for crisp upper-facet sparkle
+      const zenithStrip = Math.exp(-Math.pow((dy - 0.90) * 6.5, 2.0));
+
+      // 4. Crisp rear kicker strip (creates glowing internal crystal spine reflections)
+      const rearKey = Math.exp(-Math.pow((dx + 0.18) * 7.0, 2.0) - Math.pow((dz + 0.88) * 6.5, 2.0));
+
+      // 5. Delicate secondary specular accent (lower-right subtle silver bounce)
+      const lowBounce = Math.exp(-Math.pow((dx - 0.48) * 6.0, 2.0) - Math.pow((dy + 0.52) * 5.5, 2.0));
+
+      // 6. Fine crisp architectural studio grid rib for subtle facet parallax
+      const thinRib = Math.pow(Math.max(0.0, Math.cos(theta * 3.0 + 0.4)), 48.0)
+                    * Math.exp(-Math.pow(dy * 2.2, 2.0));
+
+      r += keyStrip * 5.2 + rimCyan * 2.2 + zenithStrip * 3.2 + rearKey * 3.4 + lowBounce * 1.1 + thinRib * 1.4;
+      g += keyStrip * 5.4 + rimCyan * 3.8 + zenithStrip * 3.5 + rearKey * 3.9 + lowBounce * 1.4 + thinRib * 1.65;
+      b += keyStrip * 5.7 + rimCyan * 4.8 + zenithStrip * 3.9 + rearKey * 4.5 + lowBounce * 1.8 + thinRib * 1.95;
 
       const idx = (y * width + x) * 4;
       data[idx + 0] = r;
@@ -269,14 +317,28 @@ function createSmoothStudioFallbackEnv(): THREE.DataTexture {
   return tex;
 }
 
+function createDummyBlackTexture(): THREE.DataTexture {
+  const data = new Uint8Array([0, 0, 0, 255]);
+  const tex = new THREE.DataTexture(data, 1, 1, THREE.RGBAFormat);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /**
- * Creates a shared GPU BVH multi-bounce raytraced optical crystal shader context
- * inspired by `pmndrs/drei` `MeshRefractionMaterial` (`N8python/diamonds`) + `three-mesh-bvh`.
+ * Creates a shared GPU BVH 4-bounce raytraced optical crystal shader context combining:
+ * - True multi-bounce BVH internal reflection (three-mesh-bvh)
+ * - Real see-through screen-space background refraction (stars & rings bend cleanly through the blade!)
+ * - Clean jewelry-studio HDR dome (zero outdoor mud/rainbow camo)
+ * - Realistic optical quartz dispersion (0.0038) & Beer-Lambert path-length absorption
  */
 export function createBvhCrystalContext(): BvhCrystalContext {
-  const fallbackEnv = createSmoothStudioFallbackEnv();
-  const envMapUniform = { value: fallbackEnv as THREE.Texture };
+  const studioDome = createJewelryStudioHdrDome();
+  const dummyBg = createDummyBlackTexture();
+  const envMapUniform = { value: studioDome as THREE.Texture };
+  const sceneBgUniform = { value: dummyBg as THREE.Texture };
+  const hasSceneBgUniform = { value: 0.0 };
   const resolutionUniform = { value: new THREE.Vector2(1280, 720) };
+  const viewMatrixUniform = { value: new THREE.Matrix4() };
   const viewMatrixInverseUniform = { value: new THREE.Matrix4() };
   const projectionMatrixInverseUniform = { value: new THREE.Matrix4() };
 
@@ -287,8 +349,19 @@ export function createBvhCrystalContext(): BvhCrystalContext {
     envMapUniform.value = tex;
   }
 
+  function setSceneBgTexture(tex: THREE.Texture | null): void {
+    if (tex) {
+      sceneBgUniform.value = tex;
+      hasSceneBgUniform.value = 1.0;
+    } else {
+      sceneBgUniform.value = dummyBg;
+      hasSceneBgUniform.value = 0.0;
+    }
+  }
+
   function updateCamera(camera: THREE.Camera, width: number, height: number): void {
     resolutionUniform.value.set(Math.max(1, width), Math.max(1, height));
+    viewMatrixUniform.value.copy(camera.matrixWorldInverse);
     viewMatrixInverseUniform.value.copy(camera.matrixWorld);
     projectionMatrixInverseUniform.value.copy(camera.projectionMatrixInverse);
   }
@@ -297,7 +370,6 @@ export function createBvhCrystalContext(): BvhCrystalContext {
     geometry: THREE.BufferGeometry,
     options: BvhCrystalOptions = {}
   ): THREE.ShaderMaterial {
-    // Build BVH on a disposable clone so the caller's original non-indexed BufferGeometry is never mutated
     const bvhClone = geometry.clone();
     const bvh = new MeshBVH(bvhClone);
     const bvhStruct = new MeshBVHUniformStruct();
@@ -312,17 +384,21 @@ export function createBvhCrystalContext(): BvhCrystalContext {
       uniforms: {
         bvh: { value: bvhStruct },
         uEnvMap: envMapUniform,
+        uSceneBgTex: sceneBgUniform,
+        uHasSceneBg: hasSceneBgUniform,
         uResolution: resolutionUniform,
+        uViewMatrix: viewMatrixUniform,
         uViewMatrixInverse: viewMatrixInverseUniform,
         uProjectionMatrixInverse: projectionMatrixInverseUniform,
         uIor: { value: options.ior ?? 1.544 },
         uBounces: { value: options.bounces ?? 4 },
-        uAberration: { value: options.aberrationStrength ?? 0.018 },
+        uAberration: { value: options.aberrationStrength ?? 0.0038 },
         uAbsorption: {
-          value: options.absorption ? options.absorption.clone() : new THREE.Vector3(1.45, 0.42, 0.08),
+          value: options.absorption ? options.absorption.clone() : new THREE.Vector3(0.95, 0.28, 0.05),
         },
         uTint: { value: options.tint ? options.tint.clone() : new THREE.Color(0xf6fbff) },
-        uEnvIntensity: { value: options.envIntensity ?? 1.28 },
+        uEnvIntensity: { value: options.envIntensity ?? 1.05 },
+        uRefractionStrength: { value: options.refractionStrength ?? 0.055 },
       },
       side: THREE.FrontSide,
       transparent: false,
@@ -340,15 +416,20 @@ export function createBvhCrystalContext(): BvhCrystalContext {
     for (const s of ownedBvhStructs) {
       s.dispose();
     }
-    fallbackEnv.dispose();
+    studioDome.dispose();
+    dummyBg.dispose();
   }
 
   return {
     envMapUniform,
+    sceneBgUniform,
+    hasSceneBgUniform,
     resolutionUniform,
+    viewMatrixUniform,
     viewMatrixInverseUniform,
     projectionMatrixInverseUniform,
     setEnvMap,
+    setSceneBgTexture,
     updateCamera,
     createMaterialForGeometry,
     dispose,

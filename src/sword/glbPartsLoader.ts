@@ -128,11 +128,12 @@ export async function loadBlenderSwordParts(
       } else {
         // Beveled Blender quartz part -> full GPU BVH 4-bounce raytraced crystal shader
         obj.material = crystalContext.createMaterialForGeometry(obj.geometry, {
-          ior: partMeta.material === 'mat_hilt_crystal' ? 1.56 : 1.544,
+          ior: partMeta.material === 'mat_hilt_crystal' ? 1.555 : 1.544,
           bounces: 4,
-          aberrationStrength: 0.022,
-          absorption: new THREE.Vector3(1.45, 0.42, 0.08),
-          envIntensity: 1.32,
+          aberrationStrength: 0.004,
+          absorption: new THREE.Vector3(0.95, 0.28, 0.05),
+          envIntensity: 1.08,
+          refractionStrength: 0.06,
         });
       }
       pickableMeshes.push(obj);

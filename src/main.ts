@@ -12,7 +12,9 @@ const container = document.getElementById('app') as HTMLElement;
 const stage = createStage(container);
 const rig = createSwordRig(2026);
 stage.scene.add(rig.root);
-stage.onHdrEnvLoaded((hdrTex) => rig.crystalContext.setEnvMap(hdrTex));
+stage.registerForegroundObject(rig.root);
+// Feed live background capture for genuine see-through refraction (while BVH uses the pure jewelry studio HDR dome!)
+rig.crystalContext.setSceneBgTexture(stage.backgroundTexture);
 
 const gesture = new GestureController();
 let manualTarget = 0;
@@ -72,6 +74,7 @@ const hud = createHud({
       .then((loaded) => {
         blenderRig = loaded;
         stage.scene.add(loaded.root);
+        stage.registerForegroundObject(loaded.root);
         blenderMode = true;
         rig.root.visible = false;
         loaded.root.visible = true;
