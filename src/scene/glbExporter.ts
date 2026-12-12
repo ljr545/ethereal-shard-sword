@@ -20,6 +20,14 @@ function stripRuntimeVfx(root: THREE.Object3D): void {
   }
 }
 
+function assignExportablePbrMaterial(root: THREE.Object3D, pbrMat: THREE.Material): void {
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.material = pbrMat;
+    }
+  });
+}
+
 export function buildCleanExportScene(rig: SwordRig): THREE.Group {
   const exportRoot = new THREE.Group();
   exportRoot.name = 'EtherealShardSword';
@@ -27,6 +35,7 @@ export function buildCleanExportScene(rig: SwordRig): THREE.Group {
   const bladeClone = rig.bladeShardsGroup.clone(true);
   bladeClone.name = 'BladeShards';
   stripRuntimeVfx(bladeClone);
+  assignExportablePbrMaterial(bladeClone, rig.materials.crystal);
   bladeClone.visible = true;
   bladeClone.traverse((obj) => {
     obj.visible = true;
@@ -35,6 +44,7 @@ export function buildCleanExportScene(rig: SwordRig): THREE.Group {
   const guardClone = rig.guardShardsGroup.clone(true);
   guardClone.name = 'GuardShards';
   stripRuntimeVfx(guardClone);
+  assignExportablePbrMaterial(guardClone, rig.materials.crystal);
   guardClone.visible = true;
   guardClone.traverse((obj) => {
     obj.visible = true;
@@ -43,6 +53,7 @@ export function buildCleanExportScene(rig: SwordRig): THREE.Group {
   const hiltClone = rig.hiltMesh.clone(true);
   hiltClone.name = 'Hilt';
   stripRuntimeVfx(hiltClone);
+  assignExportablePbrMaterial(hiltClone, rig.materials.crystal);
   hiltClone.visible = true;
 
   exportRoot.add(bladeClone, guardClone, hiltClone);

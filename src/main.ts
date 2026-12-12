@@ -12,6 +12,7 @@ const container = document.getElementById('app') as HTMLElement;
 const stage = createStage(container);
 const rig = createSwordRig(2026);
 stage.scene.add(rig.root);
+stage.onHdrEnvLoaded((hdrTex) => rig.crystalContext.setEnvMap(hdrTex));
 
 const gesture = new GestureController();
 let manualTarget = 0;
@@ -67,7 +68,7 @@ const hud = createHud({
     }
     blenderLoading = true;
     hud.setBlenderPartsActive(false, true);
-    loadBlenderSwordParts()
+    loadBlenderSwordParts(rig.crystalContext)
       .then((loaded) => {
         blenderRig = loaded;
         stage.scene.add(loaded.root);
@@ -142,6 +143,14 @@ function frame(): void {
       blenderRig.setExplode(state.disperse);
     }
   }
+
+  // Keep GPU BVH crystal raytracer uniforms synced to live camera & viewport
+  const dpr = stage.renderer.getPixelRatio();
+  rig.crystalContext.updateCamera(
+    stage.camera,
+    stage.renderer.domElement.clientWidth * dpr,
+    stage.renderer.domElement.clientHeight * dpr
+  );
 
   rig.update(dt, state.disperse, state.flashIntensity);
   hud.syncGestureState(state, cameraActive);

@@ -4,6 +4,8 @@ body {
   font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   color: #dbeefe;
   -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
 }
 #app { position: fixed; inset: 0; }
 #app canvas { display: block; }

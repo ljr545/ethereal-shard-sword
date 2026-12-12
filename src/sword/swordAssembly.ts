@@ -8,6 +8,7 @@ import {
   buildSeamFlashGeometry,
 } from './crystalGeometry';
 import { createSwordMaterials, SwordMaterialSet } from './swordMaterials';
+import { BvhCrystalContext, createBvhCrystalContext } from './bvhCrystalMaterial';
 
 export interface SwordRig {
   root: THREE.Group;
@@ -18,6 +19,7 @@ export interface SwordRig {
   seamlessBladeMesh: THREE.Mesh;
   seamFlashLines: THREE.LineSegments;
   materials: SwordMaterialSet;
+  crystalContext: BvhCrystalContext;
   update(dt: number, disperseAmount: number, flashIntensity: number): void;
   dispose(): void;
 }
@@ -72,11 +74,16 @@ function easeDisperse(d: number): number {
  * - Drives smooth transitions between seamless assembled crystal blade and slowly rotating
  *   3D pale-blue crystal nebula while keeping the solid octahedron hilt calmly anchored.
  */
-export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
+export function createSwordRig(
+  seed = DEFAULT_SEED,
+  externalCrystalContext?: BvhCrystalContext
+): SwordRig {
   const rand = mulberry32((seed ^ 0x51f15e5) >>> 0);
   const range = (min: number, max: number) => min + (max - min) * rand();
 
   const materials = createSwordMaterials();
+  const ownsCrystalContext = !externalCrystalContext;
+  const crystalContext = externalCrystalContext ?? createBvhCrystalContext();
   const { shards, seams } = partitionBladeShards(seed);
   const hiltSpec = getHiltSpec();
   const guardSpecs = getGuardShardSpecs();
@@ -100,15 +107,7 @@ export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
   const nebulaEntries: NebulaParticleEntry[] = [];
 
   function attachCrystalEdges(mesh: THREE.Mesh, geom: THREE.BufferGeometry, thresholdDeg = 16): void {
-    // 1. BackSide Total-Internal-Reflection (TIR) companion layer for realistic dark/bright optical depth
-    const backMesh = new THREE.Mesh(geom, materials.crystalBackTIR);
-    backMesh.name = 'CrystalInternalTIR';
-    backMesh.userData.isRuntimeVfx = true;
-    backMesh.renderOrder = 1;
-    mesh.renderOrder = 2;
-    mesh.add(backMesh);
-
-    // 2. Ultra-subtle specular edge glint (stripped cleanly on GLB export)
+    // Ultra-subtle specular edge glint (stripped cleanly on GLB export; no metallic BackSide layer)
     const edgesGeom = new THREE.EdgesGeometry(geom, thresholdDeg);
     geometriesToDispose.push(edgesGeom);
     const edgeLines = new THREE.LineSegments(edgesGeom, materials.crystalEdge);
@@ -118,13 +117,20 @@ export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
     mesh.add(edgeLines);
   }
 
-  // 1. Build 25–35 unique symmetrical 3D blade crystal shards
+  // 1. Build 100 unique symmetrical 3D blade crystal shards with GPU BVH 4-bounce refraction
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   shards.forEach((shard, idx) => {
     const geom = buildBladeShardGeometry(shard.polygon);
     geometriesToDispose.push(geom);
 
-    const mesh = new THREE.Mesh(geom, materials.crystal);
+    const shardMat = crystalContext.createMaterialForGeometry(geom, {
+      ior: 1.544,
+      bounces: 4,
+      aberrationStrength: 0.02,
+      absorption: new THREE.Vector3(1.55, 0.45, 0.09),
+      envIntensity: 1.32,
+    });
+    const mesh = new THREE.Mesh(geom, shardMat);
     mesh.name = shard.id;
     mesh.position.set(shard.centroid.x, shard.centroid.y, 0);
     mesh.rotation.set(0, 0, 0);
@@ -166,22 +172,29 @@ export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
     });
   });
 
-  // 2. Build 6 disconnected tangent-splayed octahedron guard shards at exact v16 transforms
-  guardSpecs.forEach((spec) => {
-    const geom = buildOctahedronGeometry(
-      spec.innerLength,
-      spec.outerLength,
-      spec.waistRadius,
-      'x'
-    );
-    geometriesToDispose.push(geom);
+  // 2. Build 6 disconnected tangent-splayed octahedron guard shards sharing one BVH crystal shader
+  const sharedGuardGeom = buildOctahedronGeometry(
+    guardSpecs[0].innerLength,
+    guardSpecs[0].outerLength,
+    guardSpecs[0].waistRadius,
+    'x'
+  );
+  geometriesToDispose.push(sharedGuardGeom);
+  const sharedGuardMat = crystalContext.createMaterialForGeometry(sharedGuardGeom, {
+    ior: 1.56,
+    bounces: 4,
+    aberrationStrength: 0.022,
+    absorption: new THREE.Vector3(1.4, 0.4, 0.08),
+    envIntensity: 1.34,
+  });
 
-    const mesh = new THREE.Mesh(geom, materials.crystal);
+  guardSpecs.forEach((spec) => {
+    const mesh = new THREE.Mesh(sharedGuardGeom, sharedGuardMat);
     mesh.name = `GuardShard_${spec.index}`;
     mesh.position.set(spec.position.x, spec.position.y, 0);
     mesh.rotation.set(0, 0, spec.rotationRad);
     mesh.scale.setScalar(spec.scale);
-    attachCrystalEdges(mesh, geom, 14);
+    attachCrystalEdges(mesh, sharedGuardGeom, 14);
     guardShardsGroup.add(mesh);
 
     // Guard shards sweep gracefully into the lower-mid fluffy nebula ring around the sword
@@ -224,7 +237,14 @@ export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
   );
   geometriesToDispose.push(hiltGeom);
 
-  const hiltMesh = new THREE.Mesh(hiltGeom, materials.crystal);
+  const hiltMat = crystalContext.createMaterialForGeometry(hiltGeom, {
+    ior: 1.56,
+    bounces: 5,
+    aberrationStrength: 0.024,
+    absorption: new THREE.Vector3(1.35, 0.38, 0.07),
+    envIntensity: 1.35,
+  });
+  const hiltMesh = new THREE.Mesh(hiltGeom, hiltMat);
   hiltMesh.name = 'Hilt';
   hiltMesh.position.set(0, hiltSpec.waistY, 0);
   attachCrystalEdges(hiltMesh, hiltGeom, 14);
@@ -235,7 +255,14 @@ export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
   const seamlessBladeGeom = buildSeamlessBladeGeometry();
   geometriesToDispose.push(seamlessBladeGeom);
 
-  const seamlessBladeMesh = new THREE.Mesh(seamlessBladeGeom, materials.seamlessBlade);
+  const seamlessBladeMat = crystalContext.createMaterialForGeometry(seamlessBladeGeom, {
+    ior: 1.55,
+    bounces: 4,
+    aberrationStrength: 0.02,
+    absorption: new THREE.Vector3(1.5, 0.42, 0.08),
+    envIntensity: 1.32,
+  });
+  const seamlessBladeMesh = new THREE.Mesh(seamlessBladeGeom, seamlessBladeMat);
   seamlessBladeMesh.name = 'SeamlessBladeShell';
   seamlessBladeMesh.visible = true;
   attachCrystalEdges(seamlessBladeMesh, seamlessBladeGeom, 18);
@@ -313,6 +340,9 @@ export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
       geom.dispose();
     }
     materials.dispose();
+    if (ownsCrystalContext) {
+      crystalContext.dispose();
+    }
   }
 
   return {
@@ -324,6 +354,7 @@ export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
     seamlessBladeMesh,
     seamFlashLines,
     materials,
+    crystalContext,
     update,
     dispose,
   };

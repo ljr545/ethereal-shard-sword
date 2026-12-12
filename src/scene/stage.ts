@@ -14,6 +14,7 @@ export interface StageContext {
   renderer: THREE.WebGLRenderer;
   controls: OrbitControls;
   composer: EffectComposer;
+  onHdrEnvLoaded(cb: (hdrEquirect: THREE.Texture) => void): void;
   update(dt: number, disperseAmount?: number, flashIntensity?: number): void;
   resize(): void;
   dispose(): void;
@@ -521,6 +522,9 @@ export function createStage(container: HTMLElement): StageContext {
   scene.environmentIntensity = 1.18;
 
   let disposed = false;
+  let loadedHdrEquirect: THREE.DataTexture | null = null;
+  const hdrCallbacks: Array<(tex: THREE.Texture) => void> = [];
+
   const rgbeLoader = new RGBELoader();
   rgbeLoader.load(
     `${BASE_URL}hdri/snowy_hillside_2k.hdr`,
@@ -530,13 +534,22 @@ export function createStage(container: HTMLElement): StageContext {
         return;
       }
       hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+      hdrTex.magFilter = THREE.LinearFilter;
+      hdrTex.minFilter = THREE.LinearMipmapLinearFilter;
+      hdrTex.generateMipmaps = true;
+      hdrTex.needsUpdate = true;
+      loadedHdrEquirect = hdrTex;
+
       const nextEnv = pmrem.fromEquirectangular(hdrTex);
-      hdrTex.dispose();
       const prevEnv = envRenderTarget;
       envRenderTarget = nextEnv;
       scene.environment = envRenderTarget.texture;
-      scene.environmentIntensity = 1.35;
+      scene.environmentIntensity = 1.2;
       prevEnv.dispose();
+
+      for (const cb of hdrCallbacks) {
+        cb(hdrTex);
+      }
     },
     undefined,
     () => {
@@ -618,8 +631,17 @@ export function createStage(container: HTMLElement): StageContext {
     bloomPass.resolution.set(w, h);
   }
 
+  function onHdrEnvLoaded(cb: (hdrEquirect: THREE.Texture) => void): void {
+    if (loadedHdrEquirect) {
+      cb(loadedHdrEquirect);
+    } else {
+      hdrCallbacks.push(cb);
+    }
+  }
+
   function dispose(): void {
     disposed = true;
+    loadedHdrEquirect?.dispose();
     controls.dispose();
     backdrop.dispose();
     particles.dispose();
@@ -638,6 +660,7 @@ export function createStage(container: HTMLElement): StageContext {
     renderer,
     controls,
     composer,
+    onHdrEnvLoaded,
     update,
     resize,
     dispose,
