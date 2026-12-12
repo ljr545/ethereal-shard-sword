@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+
+const BASE_URL = import.meta.env?.BASE_URL ?? '/';
 
 export interface StageContext {
   scene: THREE.Scene;
@@ -48,14 +51,17 @@ function createCrystalEnvScene(): { scene: THREE.Scene; dispose(): void } {
     disposableMats.push(mat);
   };
 
-  // High-contrast crisp light strips (pure icy white, glacial cyan, and subtle champagne-gold accent — zero purple)
-  addPanel(1.5, 16, 0xffffff, 8.2, [6.2, 4.4, 5.2]);
-  addPanel(1.0, 16, 0x7dd3fc, 6.8, [-6.8, 3.0, 4.4]);
-  addPanel(9.5, 1.4, 0xf0fbff, 7.0, [0, 8.8, 2.0]);
-  addPanel(1.6, 13, 0x38bdf8, 5.6, [-4.8, -2.0, -6.5]);
-  addPanel(1.8, 12, 0xfff5e6, 4.4, [5.6, -1.2, -6.0]);
-  addPanel(0.8, 13, 0xffffff, 6.2, [1.6, 1.2, -7.2]);
-  addPanel(8.0, 2.6, 0x261a0e, 1.4, [0, -8.2, 0]);
+  // High-contrast jewelry photography studio: ultra-narrow razor-bright softbox strips + deep black negative fill
+  addPanel(0.45, 16, 0xffffff, 14.0, [5.8, 3.8, 4.8]);
+  addPanel(0.35, 16, 0xdff6ff, 11.5, [-6.4, 2.8, 4.2]);
+  addPanel(8.0, 0.55, 0xffffff, 12.0, [0, 8.6, 2.2]);
+  addPanel(0.6, 13, 0x7dd3fc, 7.5, [-4.8, -1.6, -6.2]);
+  addPanel(0.55, 12, 0xfff3de, 6.2, [5.4, -1.2, -5.8]);
+  addPanel(0.3, 13, 0xffffff, 10.5, [1.4, 1.2, -7.0]);
+  // Explicit black negative-fill cards to carve deep dark refraction bands inside the crystal facets
+  addPanel(4.5, 14, 0x000000, 1.0, [2.2, 0.0, 5.4]);
+  addPanel(4.5, 14, 0x000000, 1.0, [-2.4, 0.0, 5.2]);
+  addPanel(8.0, 3.0, 0x05070b, 1.0, [0, -8.2, 0]);
 
   return {
     scene: envScene,
@@ -146,14 +152,15 @@ function createRefractionBackdrop(): {
         col += warmPlatinum * pow(n1, 2.2) * diagBand * 0.85;
         col += champagneDust * pow(max(0.0, n1 * n2 - 0.22), 2.5) * diagBand * 1.4;
 
-        // Ultra-delicate platinum-gold starlight filaments that cleanly bend through the translucent pale-blue crystal
-        float stripeWave = sin((p.x * 8.2 + p.y * 5.0) + n1 * 2.2);
-        float fineFilament = pow(max(0.0, 1.0 - abs(stripeWave)), 42.0) * exp(-dot(p, p) * 1.45);
-        col += vec3(0.72, 0.66, 0.56) * fineFilament * 0.12;
+        // Crisp architectural silver-ice caustic light filaments behind the blade so Snell's-law
+        // optical refraction visibly bends and magnifies them through every crystal facet
+        float stripeWave = sin((p.x * 9.5 + p.y * 4.2) + n1 * 1.9);
+        float fineFilament = pow(max(0.0, 1.0 - abs(stripeWave)), 34.0) * exp(-dot(p, p) * 1.15);
+        col += vec3(0.82, 0.88, 0.94) * fineFilament * 0.24;
 
-        // Very subtle neutral graphite-silver rim glow directly behind the blade to reveal clear optical edges
-        float coreHalo = exp(-dot(p * vec2(1.5, 0.92), p * vec2(1.5, 0.92)) * 2.8);
-        col += vec3(0.020, 0.021, 0.024) * coreHalo * 0.75;
+        // Subtle studio backlight gradient directly behind the sword so transparent crystal reads glassy, never black void
+        float coreHalo = exp(-dot(p * vec2(1.75, 0.78), p * vec2(1.75, 0.78)) * 2.1);
+        col += vec3(0.055, 0.068, 0.085) * coreHalo * 0.95;
 
         // Crisp multi-scale distant starfield (pure starlight white + subtle warm pale-gold pinpoints)
         vec2 starGrid1 = floor(vUv * vec2(155.0, 130.0));
@@ -504,13 +511,38 @@ export function createStage(container: HTMLElement): StageContext {
   renderer.toneMappingExposure = 1.15;
   container.appendChild(renderer.domElement);
 
-  // High-contrast icy crystal studio light-box PMREM
+  // High-contrast studio PMREM immediately, then asynchronously upgrade to real 2K alpine HDRI
   const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
   const envBuilder = createCrystalEnvScene();
-  const envRenderTarget = pmrem.fromScene(envBuilder.scene, 0.016);
+  let envRenderTarget: THREE.WebGLRenderTarget = pmrem.fromScene(envBuilder.scene, 0.012);
   envBuilder.dispose();
   scene.environment = envRenderTarget.texture;
-  scene.environmentIntensity = 1.05;
+  scene.environmentIntensity = 1.18;
+
+  let disposed = false;
+  const rgbeLoader = new RGBELoader();
+  rgbeLoader.load(
+    `${BASE_URL}hdri/snowy_hillside_2k.hdr`,
+    (hdrTex) => {
+      if (disposed) {
+        hdrTex.dispose();
+        return;
+      }
+      hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+      const nextEnv = pmrem.fromEquirectangular(hdrTex);
+      hdrTex.dispose();
+      const prevEnv = envRenderTarget;
+      envRenderTarget = nextEnv;
+      scene.environment = envRenderTarget.texture;
+      scene.environmentIntensity = 1.35;
+      prevEnv.dispose();
+    },
+    undefined,
+    () => {
+      // Keep procedural high-contrast jewelry studio PMREM if HDRI is unavailable
+    }
+  );
 
   // High-contrast dark obsidian + warm-violet cosmic refraction backdrop
   const backdrop = createRefractionBackdrop();
@@ -546,10 +578,10 @@ export function createStage(container: HTMLElement): StageContext {
   controls.target.set(0.1, -0.24, 0);
   controls.update();
 
-  // Post-processing: crisp ethereal Bloom for crystal glints, particles & seam flash
+  // Tightened high-threshold Bloom so ONLY razor-sharp HDR crystal fire glints sparkle (zero milky haze)
   const composer = new EffectComposer(renderer);
   const renderPass = new RenderPass(scene, camera);
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.44, 0.55, 0.72);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.22, 0.35, 1.15);
   const outputPass = new OutputPass();
   composer.addPass(renderPass);
   composer.addPass(bloomPass);
@@ -587,6 +619,7 @@ export function createStage(container: HTMLElement): StageContext {
   }
 
   function dispose(): void {
+    disposed = true;
     controls.dispose();
     backdrop.dispose();
     particles.dispose();

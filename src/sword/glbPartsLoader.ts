@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createQuartzMicroTextures } from './swordMaterials';
 
 export interface PartMetaEntry {
   group: string;
@@ -36,28 +37,64 @@ export interface BlenderPartsRig {
   dispose(): void;
 }
 
-function createEnhancedCrystalMaterials(): Record<string, THREE.Material> {
+function createEnhancedCrystalMaterials(): {
+  materials: Record<string, THREE.Material>;
+  backTIR: THREE.MeshPhysicalMaterial;
+  dispose(): void;
+} {
+  const micro = createQuartzMicroTextures();
+
   const outer = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0xc8ecff),
-    roughness: 0.05,
+    color: new THREE.Color(0xffffff),
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+    roughness: 1.0,
+    roughnessMap: micro.roughnessMap,
+    normalMap: micro.normalMap,
+    normalScale: new THREE.Vector2(0.045, 0.045),
     metalness: 0.0,
-    transmission: 0.92,
+    transmission: 1.0,
     ior: 1.544,
-    thickness: 0.22,
+    thickness: 0.44,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.03,
-    attenuationColor: new THREE.Color(0x6dd5fa),
-    attenuationDistance: 1.4,
+    clearcoatRoughness: 0.012,
+    specularIntensity: 1.2,
+    attenuationColor: new THREE.Color(0x88cef8),
+    attenuationDistance: 0.56,
+    envMapIntensity: 2.2,
     flatShading: true,
+    side: THREE.FrontSide,
+  });
+  if ('dispersion' in outer) {
+    (outer as THREE.MeshPhysicalMaterial & { dispersion: number }).dispersion = 2.1;
+  }
+
+  const backTIR = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(0x091624),
+    roughness: 0.03,
+    normalMap: micro.normalMap,
+    normalScale: new THREE.Vector2(0.06, 0.06),
+    metalness: 0.14,
+    ior: 1.544,
+    envMapIntensity: 3.1,
+    transparent: true,
+    opacity: 0.36,
+    depthWrite: false,
+    flatShading: true,
+    side: THREE.BackSide,
   });
 
   const core = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0x7dd3fc),
-    emissive: new THREE.Color(0x38bdf8),
-    emissiveIntensity: 0.55,
-    roughness: 0.12,
-    transmission: 0.45,
+    color: new THREE.Color(0xd8f3ff),
+    emissive: new THREE.Color(0x1b6ea8),
+    emissiveIntensity: 0.14,
+    roughness: 0.08,
+    transmission: 0.72,
     ior: 1.62,
+    thickness: 0.25,
+    attenuationColor: new THREE.Color(0x63c0f5),
+    attenuationDistance: 0.35,
+    envMapIntensity: 2.4,
     flatShading: true,
   });
 
@@ -65,12 +102,22 @@ function createEnhancedCrystalMaterials(): Record<string, THREE.Material> {
     color: new THREE.Color(0xeef9ff),
   });
 
-  return {
+  const materials: Record<string, THREE.Material> = {
     mat_quartz_outer: outer,
     mat_hilt_crystal: outer.clone(),
     mat_guard_crystal: outer.clone(),
     mat_inner_core: core,
     mat_axis_filament: filament,
+  };
+
+  return {
+    materials,
+    backTIR,
+    dispose(): void {
+      Object.values(materials).forEach((m) => m.dispose());
+      backTIR.dispose();
+      micro.dispose();
+    },
   };
 }
 
@@ -102,7 +149,8 @@ export async function loadBlenderSwordParts(
   root.name = 'BlenderSwordPartsRoot';
   root.add(gltf.scene);
 
-  const matLibrary = createEnhancedCrystalMaterials();
+  const matBundle = createEnhancedCrystalMaterials();
+  const matLibrary = matBundle.materials;
   const explodables: ExplodablePart[] = [];
   const pickableMeshes: THREE.Mesh[] = [];
   const meshToPartId = new Map<THREE.Object3D, string>();
@@ -127,6 +175,18 @@ export async function loadBlenderSwordParts(
       const enhancedMat = matLibrary[partMeta.material];
       if (enhancedMat) {
         obj.material = enhancedMat;
+      }
+      // Attach BackSide TIR internal reflection layer to outer quartz meshes
+      if (
+        partMeta.material === 'mat_quartz_outer' ||
+        partMeta.material === 'mat_hilt_crystal' ||
+        partMeta.material === 'mat_guard_crystal'
+      ) {
+        const backMesh = new THREE.Mesh(obj.geometry, matBundle.backTIR);
+        backMesh.name = `${obj.name}_TIR`;
+        backMesh.renderOrder = 1;
+        obj.renderOrder = 2;
+        obj.add(backMesh);
       }
       pickableMeshes.push(obj);
       meshToPartId.set(obj, obj.name);
@@ -185,7 +245,7 @@ export async function loadBlenderSwordParts(
         obj.geometry.dispose();
       }
     });
-    Object.values(matLibrary).forEach((m) => m.dispose());
+    matBundle.dispose();
   }
 
   setExplode(0);

@@ -100,6 +100,15 @@ export function createSwordRig(seed = DEFAULT_SEED): SwordRig {
   const nebulaEntries: NebulaParticleEntry[] = [];
 
   function attachCrystalEdges(mesh: THREE.Mesh, geom: THREE.BufferGeometry, thresholdDeg = 16): void {
+    // 1. BackSide Total-Internal-Reflection (TIR) companion layer for realistic dark/bright optical depth
+    const backMesh = new THREE.Mesh(geom, materials.crystalBackTIR);
+    backMesh.name = 'CrystalInternalTIR';
+    backMesh.userData.isRuntimeVfx = true;
+    backMesh.renderOrder = 1;
+    mesh.renderOrder = 2;
+    mesh.add(backMesh);
+
+    // 2. Ultra-subtle specular edge glint (stripped cleanly on GLB export)
     const edgesGeom = new THREE.EdgesGeometry(geom, thresholdDeg);
     geometriesToDispose.push(edgesGeom);
     const edgeLines = new THREE.LineSegments(edgesGeom, materials.crystalEdge);

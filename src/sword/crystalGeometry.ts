@@ -44,6 +44,17 @@ function pushTriangle(out: number[], a: Vec3Tuple, b: Vec3Tuple, c: Vec3Tuple): 
 function buildFlatGeometry(positions: number[]): THREE.BufferGeometry {
   const geom = new THREE.BufferGeometry();
   geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  // Deterministic world-scale planar UVs so micro-crystal normal & roughness maps tile evenly
+  const vertCount = positions.length / 3;
+  const uvs = new Float32Array(vertCount * 2);
+  for (let i = 0; i < vertCount; i++) {
+    const x = positions[i * 3 + 0];
+    const y = positions[i * 3 + 1];
+    const z = positions[i * 3 + 2];
+    uvs[i * 2 + 0] = (x + z * 0.75) * 3.2;
+    uvs[i * 2 + 1] = y * 1.4;
+  }
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geom.computeVertexNormals();
   geom.computeBoundingBox();
   geom.computeBoundingSphere();

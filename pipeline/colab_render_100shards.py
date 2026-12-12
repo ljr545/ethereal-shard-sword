@@ -85,10 +85,10 @@ def main() -> None:
         cwd=repo_root,
     )
 
-    out_zip = Path("/content/sword100_4k_renders")
+    out_zip = Path("/content/sword100_photoreal_4k_renders")
     renders_dir = repo_root / "pipeline" / "output" / "renders"
     shutil.make_archive(str(out_zip), "zip", str(renders_dir))
-    print(f"[colab-render] Done! Packaged 4K renders -> {out_zip}.zip", flush=True)
+    print(f"[colab-render] Done! Packaged Photoreal 4K renders -> {out_zip}.zip", flush=True)
 
 
 if __name__ == "__main__":
